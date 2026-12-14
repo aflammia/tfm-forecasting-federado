@@ -74,9 +74,9 @@ def _guardar(fig, nombre: str) -> None:
 def fig_comparativa_metodos() -> None:
     """Magnitud comparada entre métodos -> barras horizontales ordenadas.
 
-    Es la figura de cabecera del capítulo de resultados: sitúa de un vistazo los 13 métodos del
-    proyecto. El color separa tres papeles: condiciones federadas (objeto del estudio), mejor
-    método no federado y el resto."""
+    Es la figura de cabecera del capítulo de resultados: sitúa de un vistazo los 10 métodos del
+    proyecto (más el LightGBM por silo de la revisión). El color separa tres papeles: condiciones
+    federadas (objeto del estudio), LightGBM y el resto."""
     fuentes = [("resultados_baselines.csv", "baseline"),
                ("resultados_baselines_convencionales.csv", "baseline"),
                ("resultados_condicion_A_local.csv", "condicion"),
@@ -95,6 +95,17 @@ def fig_comparativa_metodos() -> None:
     d_med = pd.read_csv(REPORTS / "por_serie_condicion_D_test.csv")["wmape"].median()
     df = pd.concat([df, pd.DataFrame([{"metodo": "D - Federado (FedAvg)",
                                        "wmape_mediana": d_med}])], ignore_index=True)
+
+    # Control de la revisión (Sesión 36): LightGBM entrenado por separado en cada silo, sin
+    # colaboración entre silos. Sale del resumen de controles, no de los CSV de baselines.
+    ctrl = REPORTS / "controles_revision.csv"
+    if ctrl.exists():
+        c = pd.read_csv(ctrl).set_index("metodo")
+        if "lightgbm_silo" in c.index:
+            df = pd.concat([df, pd.DataFrame([{"metodo": "LightGBM por silo",
+                                               "wmape_mediana": c.loc["lightgbm_silo",
+                                                                      "wmape_mediana_test"]}])],
+                           ignore_index=True)
 
     df["metodo"] = df["metodo"].str.replace(r"^E - completo.*", "E - Federado + personalización",
                                             regex=True)
@@ -119,7 +130,7 @@ def fig_comparativa_metodos() -> None:
     ax.tick_params(axis="y", length=0)
     _eje_coma(ax, "x")
     # Identidad por color explicada en texto, no solo por color.
-    ax.text(1.0, -0.20, "azul: condiciones federadas   ·   naranja: mejor método no federado",
+    ax.text(1.0, -0.20, "azul: condiciones federadas   ·   naranja: LightGBM",
             transform=ax.transAxes, ha="right", va="top", fontsize=7, color=GRIS_TEXTO)
     _guardar(fig, "resultados_comparativa_metodos")
 
@@ -187,12 +198,15 @@ def fig_convergencia_federada() -> None:
 
 
 def fig_significancia() -> None:
-    """Tamano de efecto y significacion de los ocho contrastes -> barras divergentes.
+    """Tamaño de efecto de los ocho contrastes principales -> barras divergentes.
 
-    Polaridad (mejora/empeora) -> dos colores con el cero como referencia neutra. Las etiquetas se
-    fijan a mano en lugar de derivarlas del CSV: el CSV guarda los nombres sin tildes."""
+    Se representa la correlación rank-biserial pareada, que es el tamaño de efecto que corresponde
+    al test de Wilcoxon (Sesión 36): su signo dice qué método gana serie a serie, que es justo lo
+    que la primera versión de esta figura —variación de medianas— podía dar al revés. Positivo =
+    gana el segundo método. Las bandas grises marcan |r| < 0,1 (efecto despreciable)."""
     d = pd.read_csv(REPORTS / "significancia_wilcoxon.csv")
-    d["delta"] = (d["mediana_b"] - d["mediana_a"]) / d["mediana_a"] * 100
+    if "familia" in d.columns:
+        d = d[d["familia"] == "principal"]
 
     etiquetas = {
         ("condicion_A", "condicion_D"): "A · Local  vs  D · Federado",
@@ -204,27 +218,92 @@ def fig_significancia() -> None:
         ("condicion_E", "media_movil"): "E · Fed. + person.  vs  Media móvil",
         ("condicion_E", "lightgbm"): "E · Fed. + person.  vs  LightGBM",
     }
-    d["etiqueta"] = [etiquetas[(a, b)] for a, b in zip(d["metodo_a"], d["metodo_b"])]
-    d = d.sort_values("delta")
+    d = d.assign(etiqueta=[etiquetas[(a, b)] for a, b in zip(d["metodo_a"], d["metodo_b"])])
+    d = d.sort_values("r_rank_biserial")
 
     fig, ax = plt.subplots(figsize=(6.3, 3.6))
-    colores = [AZUL if v < 0 else NARANJA for v in d["delta"]]
-    barras = ax.barh(d["etiqueta"], d["delta"], color=colores, height=0.6)
+    ax.axvspan(-0.1, 0.1, color="#ececea", zorder=0)
+    colores = [AZUL if v > 0 else NARANJA for v in d["r_rank_biserial"]]
+    barras = ax.barh(d["etiqueta"], d["r_rank_biserial"], color=colores, height=0.6, zorder=2)
     for b, (_, fila) in zip(barras, d.iterrows()):
-        x = fila["delta"]
+        x = fila["r_rank_biserial"]
         texto = "p=" + f"{fila['p_valor_holm']:.1e}".replace("e-0", "e-")
-        ax.text(x + (0.7 if x >= 0 else -0.7), b.get_y() + b.get_height() / 2, texto,
+        ax.text(x + (0.02 if x >= 0 else -0.02), b.get_y() + b.get_height() / 2, texto,
                 va="center", ha="left" if x >= 0 else "right",
-                fontsize=7, color=GRIS_TEXTO)
-    ax.axvline(0, color=GRIS_TEXTO, linewidth=0.9)
-    ax.set_xlabel("Variación de la mediana del WMAPE (%) del segundo método frente al primero")
-    ax.set_xlim(-21, 25)          # margen holgado para que ninguna etiqueta invada los rótulos
-    _eje_coma(ax, "x", 0)
+                fontsize=7, color=GRIS_TEXTO, zorder=3)
+    ax.axvline(0, color=GRIS_TEXTO, linewidth=0.9, zorder=2)
+    ax.set_xlabel("Correlación rank-biserial pareada (r)")
+    ax.set_xlim(-0.75, 0.75)
+    _eje_coma(ax, "x", 1)
     ax.xaxis.grid(True); ax.set_axisbelow(True)
     ax.tick_params(axis="y", length=0)
-    ax.text(1.0, -0.26, "azul: el segundo método mejora   ·   naranja: empeora",
+    ax.text(1.0, -0.26, "azul: gana el segundo método   ·   naranja: gana el primero   ·   "
+            "banda gris: |r| < 0,1",
             transform=ax.transAxes, ha="right", va="top", fontsize=7, color=GRIS_TEXTO)
     _guardar(fig, "resultados_significancia")
+
+
+def fig_configuracion_por_condicion() -> None:
+    """Original frente a arquitectura ajustada en cada condición -> barras agrupadas.
+
+    Dos series (original / ajustada) por condición; se marca con borde la que se elige por la
+    mediana de validación. Las cifras de la arquitectura original de D y E y las ajustadas de D y
+    E proceden de los CSV de la Sesión 28; las ajustadas de A, B y C, de los controles de la
+    Sesión 36 (`reports/controles_revision.csv`)."""
+    c = pd.read_csv(REPORTS / "controles_revision.csv").set_index("metodo")
+    d = pd.read_csv(REPORTS / "resultados_condicion_D_federado.csv")
+    e = pd.read_csv(REPORTS / "resultados_condicion_E_personalizacion.csv")
+
+    def _res(fichero: str, split: str) -> float:
+        t = pd.read_csv(REPORTS / fichero)
+        return float(t[t.split == split]["wmape_mediana"].iloc[0])
+
+    def _fila(t: pd.DataFrame, patron: str, split: str) -> float:
+        f = t[t.iloc[:, 0].str.contains(patron, regex=False) & (t.split == split)]
+        return float(f["wmape_mediana"].iloc[0])
+
+    # (condición, test original, val original, test ajustada, val ajustada)
+    filas = [
+        ("A · Local", _res("resultados_condicion_A_local.csv", "test"),
+         _res("resultados_condicion_A_local.csv", "val"),
+         c.loc["condicion_A_ajustada", "wmape_mediana_test"],
+         c.loc["condicion_A_ajustada", "wmape_mediana_val"]),
+        ("B · Centr. silo", _res("resultados_condicion_B_silo.csv", "test"),
+         _res("resultados_condicion_B_silo.csv", "val"),
+         c.loc["condicion_B_ajustada", "wmape_mediana_test"],
+         c.loc["condicion_B_ajustada", "wmape_mediana_val"]),
+        ("C · Centr. global", _res("resultados_condicion_C_global.csv", "test"),
+         _res("resultados_condicion_C_global.csv", "val"),
+         c.loc["condicion_C_ajustada", "wmape_mediana_test"],
+         c.loc["condicion_C_ajustada", "wmape_mediana_val"]),
+        # D original: val recalculado desde su checkpoint (Sesión 36) = 0,1662.
+        ("D · Federado", pd.read_csv(REPORTS / "por_serie_condicion_D_test.csv")["wmape"].median(),
+         0.1662, _fila(d, "epocas_locales=1)", "test"), _fila(d, "epocas_locales=1)", "val")),
+        ("E · Fed. + person.", c.loc["condicion_E_s42", "wmape_mediana_test"],
+         c.loc["condicion_E_s42", "wmape_mediana_val"],
+         _fila(e, "E - completo", "test"), _fila(e, "E - completo", "val")),
+    ]
+    fig, ax = plt.subplots(figsize=(6.3, 3.4))
+    y = np.arange(len(filas))[::-1]
+    alto = 0.36
+    for i, (nombre, t_o, v_o, t_a, v_a) in enumerate(filas):
+        elige_ajustada = v_a < v_o
+        for desp, val, color, elegida in [(alto / 2, t_o, GRIS, not elige_ajustada),
+                                          (-alto / 2, t_a, AZUL, elige_ajustada)]:
+            ax.barh(y[i] + desp, val, height=alto, color=color,
+                    edgecolor=TINTA if elegida else "none", linewidth=1.1)
+            ax.text(val + 0.002, y[i] + desp, _coma(val) + ("  ◂ elegida" if elegida else ""),
+                    va="center", fontsize=7, color=GRIS_TEXTO)
+    ax.set_yticks(y, [f[0] for f in filas])
+    ax.set_xlim(0.12, 0.20)
+    ax.set_xlabel("WMAPE en test (mediana por serie) — menor es mejor")
+    ax.xaxis.grid(True); ax.set_axisbelow(True)
+    ax.tick_params(axis="y", length=0)
+    _eje_coma(ax, "x")
+    ax.text(1.0, -0.22, "gris: arquitectura original (64/32)   ·   azul: ajustada (128/64)   ·   "
+            "borde: elegida por validación",
+            transform=ax.transAxes, ha="right", va="top", fontsize=7, color=GRIS_TEXTO)
+    _guardar(fig, "resultados_configuracion_por_condicion")
 
 
 def fig_tuning_arquitectura() -> None:
@@ -305,6 +384,7 @@ def main() -> None:
     fig_distribucion_por_serie()
     fig_convergencia_federada()
     fig_significancia()
+    fig_configuracion_por_condicion()
     fig_tuning_arquitectura()
     fig_concentracion_ahorro()
     fig_sensibilidad_valor()

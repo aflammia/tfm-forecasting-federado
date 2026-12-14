@@ -1,6 +1,13 @@
 # STATE.md — Estado actual y próxima tarea
 
 > Documento vivo. **Actualízalo al completar cada tarea** (marca hecho, anota lo aprendido).
+>
+> **Actualización 2026-12-12 (Sesión 36) — prevalece sobre el resumen de debajo.** Ejecutada la
+> revisión pre-defensa: E frente a la media móvil estaba invertido (gana la media móvil); con la red
+> ajustada, C pasa a ser la mejor condición (0,1373) y la escalera A < B < C resulta ser un efecto de
+> capacidad; C+P apenas mejora a C; LightGBM por silo (0,1317) ≈ global; A frente a E no es robusto
+> serie a serie entre 5 semillas. Memoria, guía y presentación (`presentacion/defensa/`)
+> actualizadas. Detalle en RESEARCH_LOG Sesión 36. Nada confirmado en git todavía.
 > Última actualización: 2026-09-05 — **FASE 1, FASE 2, FASE 3 (core) y FASE 4 (MLOps) completas**,
 > incluido el **simulacro federado REAL en Azure EJECUTADO** (3 VMs, dashboard en Azure ML, modelo
 > registrado), más el tuning de D/E. T1.1-T1.5 (+ corrección Sesión 19); T2.1-T2.5; T3.1-T3.3 (Flower, Condición
@@ -66,7 +73,17 @@
 - [x] **Fase 4 (MLOps) cerrada, excepto Azure ML (2026-07-31)**: CI (`.github/workflows/ci.yml`: ruff+mypy informativo+pytest, con guard para saltar tests que dependen de datos reales); Docker (`Dockerfile`+`.devcontainer/`, build verificado, ejecución pendiente por caída del daemon local); dashboard Streamlit (`dashboard/app.py`, 3 pestañas, lee `reports/*.csv` ya generados); DVC (`dvc.yaml`, 5 etapas, remoto **local** en `../dvc-storage-tfm/` fuera del repo — funciona solo en esta máquina, repuntable a Azure Blob más adelante; `dvc repro` verificado de extremo a extremo, reproduce cifras idénticas a las de las Sesiones 11-19); Hydra (`conf/`, alcance acotado a los scripts 12/13/14/16/18 — A/B/C, tuning, D — que de verdad se benefician; 17/19 quedan sin Hydra por su acoplamiento cruzado ya existente, decisión justificada en RESEARCH_LOG). mypy encontró y corrigió 3 discrepancias reales de tipo en `modelo_mlp.py`/`federado_flower.py`. 72/72 tests pasan. Ver RESEARCH_LOG Sesión 29.
 - [x] **Simulacro federado REAL en Azure — EJECUTADO de extremo a extremo (2026-08-08)**: paso del Simulation Engine (un proceso) al **Deployment Engine** de Flower — 3 VMs B2s_v2 en **spaincentral** (cada una con SOLO sus datos; agregador co-alojado en `vm-silo-grande` por cuota/capacidad de estudiante), entrenamiento por gRPC. **FedAvg y FedProx corrieron sobre las 3 VMs reales, el `val_loss` por ronda se logueó en vivo a Azure ML Studio (dashboard) y el modelo quedó registrado (`tfm-federado-global v1`).** El val_loss federado converge de ~4,9 a ~0,05 hacia la ronda 3-5, igual que la simulación documentada. `flower_app/` (Flower App de despliegue, reutiliza `ClienteSilo`/`MLPConEmbeddings` de `src/`) + `infra/` (12 scripts). Se resolvió en directo una cadena larga de fricciones reales del nivel estudiante (región bloqueada, cuota, capacidad, encoding, consistencia eventual, bug de `az role assignment`, Python 3.10→3.11, detach de demonios por SSH, emoji en cp1252, env que no llega al ServerApp...), todas dejadas reproducibles en los scripts. Coste real <$5; VMs **deallocated** al terminar. Ver RESEARCH_LOG Sesión 30 y 30b.
 
-## ▶️ PRÓXIMA TAREA — revisión de la tutora
+## ▶️ PRÓXIMA TAREA — preparar la defensa (15 de enero de 2027)
+
+Las tareas de `docs/REVISION_PRE_DEFENSA.md` §7 están hechas salvo las que dependen del autor:
+1. Enseñar a la tutora la memoria corregida (cambian conclusiones de la versión aprobada) y
+   confirmar que se admite.
+2. Redactar los agradecimientos; logo de Tecnun; fecha y denominación en la portada; declaración
+   de uso de IA según la normativa de Tecnun.
+3. Revisar y ensayar `presentacion/defensa/defensa.pptx` (18 + 8 diapositivas, ~18 min).
+4. Confirmar en git (rama → `main`) cuando el autor lo apruebe.
+
+## (Anterior) Revisión de la tutora — cerrada
 
 **Todas las fases del proyecto están cerradas** (T1-T3 incluida T3.5, Fase 4 MLOps, simulacro en
 Azure y Fase 4b de negocio). La memoria del TFM está redactada y compila.

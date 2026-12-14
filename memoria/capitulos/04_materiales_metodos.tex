@@ -98,7 +98,8 @@ terremoto de abril de 2016.
 
 Las variables continuas se estandarizan mediante puntuación z, con medias y desviaciones calculadas
 \emph{exclusivamente} sobre el conjunto de entrenamiento, para no filtrar información de validación
-ni de prueba.
+ni de prueba. Esos estadísticos se calculan sobre el entrenamiento de todas las tiendas a la vez, una
+simplificación propia de la simulación que se discute en la \cref{sec:supuestos_simulacion}.
 
 \subsection{Partición temporal}
 
@@ -152,13 +153,16 @@ medias móviles de cada serie, aprende a predecir valores próximos a cero en es
 respuesta correcta. La distinción importa, sin embargo, para los métodos que estiman de forma
 explícita tendencia y estacionalidad sobre la serie completa: en el suavizado exponencial, ese
 prefijo de ceros distorsionaba gravemente la estimación inicial y obligó a recortarlo antes del
-ajuste.
+ajuste. Por el mismo motivo, el ETS se ajusta con tendencia amortiguada y sus previsiones se acotan a
+tres veces el máximo histórico de cada serie: sin esas dos salvaguardas, algunas series producían
+extrapolaciones de millones de unidades. Ambas correcciones favorecen al ETS, no lo perjudican.
 
 \section{Modelo de previsión}
 
 Todas las condiciones experimentales comparten la misma arquitectura, de modo que las diferencias
 observadas sean atribuibles a la forma de entrenamiento y no al modelo. Se trata de un perceptrón
-multicapa con \emph{embeddings} de entidad, representado en la \cref{fig:arquitectura_mlp}.
+multicapa con \emph{embeddings} de entidad \parencite{guo2016embeddings}, representado en la
+\cref{fig:arquitectura_mlp}.
 
 \begin{figure}[H]
   \centering
@@ -195,13 +199,41 @@ Los \emph{embeddings} permiten que el modelo aprenda una representación densa d
 cada tienda en lugar de tratarlas como variables indicadoras dispersas, lo que resulta
 especialmente útil en el escenario federado: la tabla de \emph{embeddings} es compartida, de modo
 que una familia poco frecuente en un silo se beneficia de lo aprendido en los silos donde sí es
-habitual.
+habitual. Esa misma tabla compartida tiene, sin embargo, una consecuencia menos favorable para la
+fila de cada tienda, que se analiza en el \cref{cap:discusion}.
 
 El entrenamiento emplea la función de pérdida de Huber, robusta frente a valores atípicos como el
 pico del terremoto de 2016, y el optimizador Adam, con parada temprana sobre el conjunto de
 validación. El modelo tiene 4.985 parámetros, un tamaño deliberadamente reducido: en aprendizaje
 federado el coste de comunicación es proporcional al número de parámetros que se intercambian en
-cada ronda.
+cada ronda. La \cref{tab:hiperparametros} recoge la configuración completa de entrenamiento de cada
+condición.
+
+\begin{table}[H]
+  \centering
+  \caption[Configuración de entrenamiento]{Configuración de entrenamiento de las condiciones
+  experimentales y del LightGBM de referencia. Todas las redes usan la arquitectura de la
+  \cref{fig:arquitectura_mlp}, pérdida de Huber, Adam, lotes de 256 filas y semilla 42.}
+  \label{tab:hiperparametros}
+  \small
+  \begin{tabular}{p{3.2cm}p{10.2cm}}
+    \toprule
+    Condición & Configuración \\
+    \midrule
+    A, B y C & Tasa de aprendizaje $10^{-3}$; hasta 150 épocas con parada temprana de paciencia 15
+      sobre la pérdida de validación; se conservan los pesos de la mejor época. \\
+    D (FedAvg) & 15 rondas, 2 épocas locales por ronda, participación de los tres silos en todas las
+      rondas, promedio ponderado por número de filas, tasa $10^{-3}$. La mejor ronda (la tercera) se
+      elige por la pérdida sobre la validación conjunta. \\
+    D (FedProx) & Igual que FedAvg, con término proximal $\mu = 0{,}01$; mejor ronda, la segunda. \\
+    E & Ajuste fino por tienda desde los pesos de D: tasa $5\cdot10^{-4}$, hasta 50 épocas, paciencia
+      10, todas las capas entrenables. \\
+    LightGBM & Pérdida L1, tasa 0,05, 31 hojas, mínimo de 5 observaciones por hoja, regularización L2
+      de 2; número de árboles por parada temprana sobre validación (3.691). Hiperparámetros elegidos en
+      una búsqueda aleatoria de 25 candidatos evaluados en validación. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
 
 \section{Diseño experimental}
 
@@ -243,31 +275,47 @@ federación.
       \draw[->,black!35,dashed] (\s) to[bend right=13] (srv);
     }
     \node[font=\scriptsize,text=black!60,below=0.3cm of s2,align=center]
-      {los datos nunca salen del silo};
+      {los datos de entrenamiento no salen del silo};
     \node[font=\scriptsize,text=black!60,above right=0.1cm and 0.2cm of srv,align=left]
       {\textbf{---}~modelo global\\ \textbf{-\,-}~parámetros locales};
   \end{tikzpicture}
   \caption[Esquema de una ronda de entrenamiento federado]{Una ronda de FedAvg: el coordinador
   envía los parámetros del modelo global, cada silo entrena localmente unas pocas épocas y devuelve
   los parámetros resultantes, que se promedian ponderando por el número de filas de cada silo. Los
-  datos permanecen siempre en el silo.}
+  datos de entrenamiento permanecen siempre en el silo.}
   \label{fig:esquema_federado}
 \end{figure}
 
-Como referencia externa se evalúan además cuatro métodos convencionales: los baselines ingenuos de
-persistencia y estacional de 52 semanas, la media móvil de 4 semanas, el suavizado exponencial
-ETS/Holt-Winters ajustado serie a serie, y un modelo LightGBM global con los identificadores de
-tienda y familia como variables categóricas. Este último se incluye como referencia clásica no
+Como referencia externa se evalúan además cinco métodos convencionales: la persistencia, el
+estacional de 52 semanas, la media móvil de 4 semanas, el suavizado exponencial ETS/Holt-Winters
+ajustado serie a serie, y un modelo LightGBM global \parencite{ke2017lightgbm} con los
+identificadores de tienda y familia como variables categóricas. Este último se incluye como referencia clásica no
 federada de máxima exigencia; no se federa, porque el promediado de parámetros de FedAvg opera
 sobre pesos de redes neuronales y no tiene equivalente directo en un conjunto de árboles.
 
+Tras la revisión previa a la defensa se añadieron cuatro controles que el diseño original no
+incluía, con el mismo protocolo que las condiciones principales:
+\begin{itemize}
+  \item \textbf{C+P — Centralizado con personalización.} El modelo C afinado por tienda con el
+    procedimiento exacto de E. Sin este control, la comparación entre E y C mezclaba el efecto de
+    federar con el de personalizar.
+  \item \textbf{A, B y C con la arquitectura ajustada} de la \cref{sec:ajuste}, porque esa
+    búsqueda solo se había trasladado a D y E.
+  \item \textbf{LightGBM por silo}: tres modelos, uno por operador, con los mismos hiperparámetros
+    que el global. Es el mejor modelo que un operador puede entrenar sin datos ajenos.
+  \item \textbf{Repeticiones con otras semillas} de A y E (cuatro adicionales), para estimar la
+    variabilidad entre ejecuciones.
+\end{itemize}
+
 \section{Métricas y contraste estadístico}
+\label{sec:metricas_estadistica}
 
 La métrica principal es el WMAPE (\emph{weighted mean absolute percentage error}), definido para
 cada serie como el cociente entre la suma de los errores absolutos y la suma de las ventas reales.
 Se elige frente al MAPE porque las ventas incluyen ceros y valores muy pequeños, ante los cuales el
-MAPE se vuelve inestable. Se reportan además el MASE y el RMSSE, que escalan el error respecto al
-de un método ingenuo sobre el propio historial de la serie.
+MAPE se vuelve inestable. Se reportan además el MASE \parencite{hyndman2006} y el RMSSE, la métrica
+oficial de la competición M5 \parencite{makridakis2022m5}, que escalan el error respecto al de un
+método ingenuo sobre el propio historial de la serie.
 
 Las métricas se calculan por serie y se agregan por la \emph{mediana}, no por la media, para que un
 puñado de series con error extremo —habituales en familias de demanda intermitente— no domine la
@@ -275,14 +323,24 @@ comparación. Se reporta también la cobertura, es decir, la proporción de seri
 método produce una previsión válida.
 
 Las diferencias entre métodos se contrastan mediante el test de Wilcoxon de rangos con signo
-pareado por serie, que no asume normalidad de las diferencias. Dado que se realizan ocho contrastes
-sobre los mismos datos, se aplica la corrección de Holm-Bonferroni para controlar la tasa de error
-por familia de comparaciones.
+\parencite{wilcoxon1945} pareado por serie, que no asume normalidad de las diferencias. Cada
+contraste se hace sobre las series que ambos métodos cubren. Dado que se realizan ocho contrastes
+principales sobre los mismos datos, se aplica la corrección de Holm-Bonferroni
+\parencite{holm1979} para controlar la tasa de error por familia de comparaciones; los controles
+descritos al final de la sección anterior forman una segunda familia, corregida por separado.
+
+El tamaño del efecto se mide con el estimador de Hodges-Lehmann de las diferencias pareadas
+\parencite{hodges1963}, con su intervalo de confianza al 95\,\%, y con la correlación
+rank-biserial \parencite{kerby2014}, que va de $-1$ a $1$ y equivale a la proporción de evidencia
+favorable menos la desfavorable. La dirección del efecto se toma de estos estimadores y no de la
+comparación de las dos medianas por separado, que puede dar el signo contrario: es lo que ocurría en
+la comparación entre E y la media móvil en la primera versión de este análisis.
 
 \section{Infraestructura}
 
-La experimentación se realiza con Flower, un marco específico para aprendizaje federado, en su
-versión 1.32.1. Los experimentos de las condiciones D y E se ejecutan primero con su motor de
+La experimentación se realiza con Flower \parencite{beutel2020flower}, un marco específico para
+aprendizaje federado, en su versión 1.32.1, sobre Python 3.11 y PyTorch; todos los entrenamientos se
+ejecutan en CPU. Los experimentos de las condiciones D y E se ejecutan primero con su motor de
 simulación, que reproduce los participantes como procesos dentro de una misma máquina, lo que
 permite iterar con rapidez.
 

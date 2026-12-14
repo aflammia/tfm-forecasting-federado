@@ -2577,6 +2577,194 @@ bash compilar.sh
 
 ---
 
+## Sesión 35 — Corrección "trece → diez métodos" y revisión crítica pre-defensa
+
+**Fecha:** 2026-12-12
+**Documento nuevo:** `docs/REVISION_PRE_DEFENSA.md`
+**Objetivo:** corregir un error de recuento en la memoria y hacer una revisión crítica completa
+(metodología, aprendizaje federado, estadística, forma) antes de la defensa del 15 de enero de 2027.
+
+### Corrección aplicada
+La memoria decía "trece métodos" (cap. 1, aportaciones; cap. 5, comparación general). Los métodos
+evaluados son **diez**: las cinco condiciones A–E y cinco de referencia (LightGBM, media móvil,
+persistencia, estacional, ETS). Se corrigieron `01_introduccion.tex`, `05_resultados.tex` y el
+docstring de `src/24_figuras_memoria.py:77`. La memoria recompila sin avisos (59 pp.).
+
+### Hallazgo crítico: el contraste E frente a media móvil está invertido
+`src/22_significancia.py:198` decide el "mejor" de cada par por las medianas marginales, no por la
+dirección del test pareado. Recalculado sobre las 1.655 series comunes
+(`reports/por_serie_condicion_E_test.csv` frente a `por_serie_media_movil_test.csv`):
+
+| Estadístico | Valor |
+|---|---|
+| Series en que gana cada uno | E 802 · media móvil 853 |
+| Mediana de (E − MM) | +0,0011 |
+| Wilcoxon unilateral, H1 "MM mejor" | p = 0,0004 |
+| Wilcoxon unilateral, H1 "E mejor" | p = 0,9996 |
+| WMAPE agregado ponderado por volumen | E 0,0888 · MM 0,0868 |
+
+**La media móvil es ligera pero significativamente mejor que E**, al contrario de lo que afirman el
+resumen, el cap. 5, el cap. 9 (RQ2) y la presentación. Los otros siete contrastes tienen la dirección
+correcta. Esta entrada **no** corrige la Sesión 31 (inmutable): la corrige; el arreglo del script y
+del texto queda como tarea A1/A3 en `docs/REVISION_PRE_DEFENSA.md`.
+
+### Otros hallazgos (detalle en el documento de revisión)
+- RQ3: en volumen, la media móvil (local, sin colaboración) reduce el error frente a A un 18,4 %,
+  más que E (16,5 %). El contrafactual "lo que un operador hace solo" no puede ser solo A.
+- Falta el control "centralizado + personalización" (C+P); A, B y C nunca se evaluaron con la
+  arquitectura ajustada.
+- Sesión 28: el D ajustado "ganador" (FedProx, test 0,1402) se eligió por test; por validación
+  ganaba FedAvg con 1 época (val 0,16220 frente a 0,16233; test 0,1429).
+- Los hiperparámetros no aparecen en la memoria; hay una sola semilla; el estado del arte es escaso
+  (11 referencias); hay supuestos de simulación que contradicen "los datos no salen del silo"
+  (validación global, normalización global, vocabulario global de tiendas); el margen se cancela
+  en el modelo monetario; la figura de convergencia no es la de la D titular.
+
+### Decisión tomada
+El autor pidió solo tomar nota. Todas las demás correcciones, experimentos y la presentación
+PowerPoint de defensa quedan planificados en `docs/REVISION_PRE_DEFENSA.md` (§6 y §7) para una
+sesión posterior.
+
+### Reproducibilidad
+Ver el Anexo A de `docs/REVISION_PRE_DEFENSA.md`.
+
+---
+
+## Sesión 36 — Correcciones de la revisión, controles nuevos y presentación de defensa
+
+**Fecha:** 2026-12-12
+**Scripts:** `src/metrics.py`, `src/22_significancia.py` (modificados), `src/25_controles_revision.py`
+(nuevo), `src/24_figuras_memoria.py` (modificado), `presentacion/defensa/` (nuevo)
+**Objetivo:** ejecutar las correcciones y los experimentos de control planificados en
+`docs/REVISION_PRE_DEFENSA.md` (Sesión 35) y rehacer la presentación de defensa.
+
+### Método
+
+1. **Dirección del efecto en el contraste (corrige la Sesión 31, hallazgo C1).** `comparar_condiciones`
+   decidía el ganador comparando las dos medianas marginales. Ahora calcula, sobre las diferencias
+   pareadas d = a − b: el estimador de Hodges-Lehmann (mediana de las medias de Walsh) con IC 95 %
+   por aproximación normal (Hodges y Lehmann, 1963), la correlación rank-biserial pareada
+   r = (W+ − W−)/(W+ + W−) (Kerby, 2014) y el número de series que gana cada método. `mejor` sale del
+   signo de HL. Prueba de regresión con un caso construido en que la diferencia de medianas y HL
+   tienen signo opuesto (`tests/test_metrics.py`). `22_significancia.py` admite `--desde-csv` (no
+   reentrena) y añade una segunda familia de contrastes ("control") con su propia corrección de Holm;
+   los 8 p-valores principales no cambian.
+2. **Controles (`src/25_controles_revision.py`)**, mismo protocolo, semilla 42 salvo en la etapa de
+   semillas:
+   - `cp`: C con la arquitectura original, reentrenado, y afinado por tienda con el procedimiento
+     exacto de E (C+P).
+   - `ajustada`: A, B y C con la arquitectura de `configs/mlp_arquitectura.json` (128/64, dropout 0,1,
+     lr 0,002).
+   - `lgbm_silo`: tres LightGBM, uno por silo, con los hiperparámetros del global.
+   - `semillas`: A y E con las semillas 1-4 (E desde el mismo checkpoint de D; solo cambia la semilla
+     del ajuste fino). Comprobación: E con semilla 42 reproduce 0,1379.
+3. Mediana de validación de la D original recalculada desde su checkpoint (ronda 3): 0,1662.
+
+### Resultados
+
+Controles (mediana del WMAPE por serie):
+
+| Control | Val | Test | n series |
+|---|---|---|---|
+| C+P | 0,1821 | 0,1741 | 1.749 |
+| A ajustada | 0,1636 | 0,1576 | 1.749 |
+| B ajustada | 0,1617 | 0,1461 | 1.782 |
+| C ajustada | 0,1596 | 0,1373 | 1.782 |
+| LightGBM por silo | 0,1467 | 0,1317 | 1.782 |
+
+Con la configuración que elige la validación en cada condición: A 0,1476 (original) > B 0,1461
+(ajustada) > D 0,1429 (ajustada, FedAvg 1 época) > E 0,1379 (original) ≈ C 0,1373 (ajustada).
+
+Contrastes (Wilcoxon pareado; r rank-biserial, positivo = gana el segundo; Holm por familia):
+
+| Contraste | n | Gana a / gana b | HL (a − b) | r | p Holm | Mejor |
+|---|---|---|---|---|---|---|
+| E vs media móvil | 1.655 | 802 / 853 | +0,0029 | 0,095 | 1,6e-3 | **media móvil** |
+| A vs E | 1.655 | 764 / 891 | +0,0019 | 0,060 | 0,035 | E |
+| C+P vs E | 1.655 | 550 / 1.105 | +0,0202 | 0,505 | 1,1e-69 | E |
+| C vs C+P | 1.655 | 773 / 882 | +0,0024 | 0,092 | 3,5e-3 | C+P |
+| C ajustada vs E | 1.655 | 923 / 732 | −0,0039 | −0,148 | 1,1e-6 | C ajustada |
+| A vs C ajustada | 1.655 | 702 / 953 | +0,0058 | 0,162 | 7,8e-8 | C ajustada |
+| A vs B ajustada | 1.655 | 754 / 901 | +0,0024 | 0,059 | 0,038 | B ajustada |
+| LightGBM silo vs E | 1.655 | 1.049 / 606 | −0,0116 | −0,355 | 5,2e-35 | LightGBM silo |
+| LightGBM silo vs global | 1.686 | 765 / 921 | +0,0018 | 0,095 | 3,1e-3 | global |
+| Media móvil vs LightGBM silo | 1.686 | 690 / 996 | +0,0067 | 0,213 | 2,9e-13 | LightGBM silo |
+
+WMAPE ponderado por volumen (1.655 series): A 0,1064 · D 0,1099 · E 0,0888 · C ajustada 0,0953 ·
+B ajustada 0,0972 · media móvil 0,0868 · LightGBM silo 0,0758 · LightGBM global 0,0742. Juntar los
+datos reduce el error de LightGBM un 2,0 % (no 2,1 % como se anotó en la Sesión 35).
+
+Semillas (A y E; contraste A vs E sin corrección):
+
+| Semilla | A | E | E gana | r | p | Reducción en volumen |
+|---|---|---|---|---|---|---|
+| 42 | 0,1476 | 0,1379 | 891 | 0,060 | 0,035 | 16,5 % |
+| 1 | 0,1430 | 0,1416 | 855 | −0,009 | 0,753 | 9,3 % |
+| 2 | 0,1485 | 0,1393 | 909 | 0,067 | 0,018 | 20,4 % |
+| 3 | 0,1533 | 0,1397 | 885 | 0,047 | 0,099 | 19,3 % |
+| 4 | 0,1455 | 0,1377 | 843 | −0,010 | 0,735 | 16,6 % |
+
+Media ± desv.: A 0,1476 ± 0,0039; E 0,1393 ± 0,0016. Ahorro central según la semilla: 0,95 a
+2,34 M€/año (1,84 con la 42).
+
+### Interpretación
+
+- **E frente a la media móvil estaba invertido** en la memoria aprobada: gana la media móvil, con
+  efecto pequeño, también en volumen.
+- **La escalera A < B < C era un efecto de capacidad.** Con la red ancha, C pasa de peor a mejor
+  condición y A empeora. Con la mejor configuración de cada condición se recupera la hipótesis
+  Local < Federado ≈ Centralizado. Cautela: la búsqueda de arquitectura se hizo sobre C.
+- **C+P apenas mejora a C**, y E le gana con el efecto más grande del estudio: con la red original, el
+  punto de partida federado se personaliza mucho mejor.
+- **LightGBM no necesita colaborar**: por silo ≈ global. En este conjunto de datos el valor de
+  colaborar es pequeño.
+- **A vs E no es robusto serie a serie** (significativo en 2 de 5 semillas), pero la mediana y el
+  volumen favorecen a E en las cinco.
+- **Corrección adicional (Duan):** la memoria y la guía decían que el factor se estimó con "unos
+  cientos de filas" por tienda; son unas 5.500 (`dataset_features.parquet`, train por tienda,
+  mediana 5.940). El diagnóstico se reescribe: la media de exp(residuo) la domina la cola de residuos
+  positivos y el estimador supone varianza constante; un factor global no lo resolvería (mediana por
+  tienda 1,87).
+- **Redondeos corregidos** en la tabla de alternativas (cap. 7): D −3,4 % (no −3,3) y LightGBM global
+  30,2 % (no 30,3).
+
+### Decisión tomada
+
+- Memoria reescrita: resumen ES/EN, cap. 1 (aportaciones), cap. 4 (controles, estadística), cap. 5
+  (tablas 5.1-5.2 con LightGBM por silo y tamaños de efecto, nueva §5.5 de controles con tablas 5.3 y
+  de semillas, figura `resultados_configuracion_por_condicion.png`), cap. 6, cap. 7 y cap. 9. Avisos
+  de LaTeX `headheight` y `csquotes` corregidos. Recompila sin referencias rotas (69 pp.).
+- Guía de estudio (`guia_defensa/`, fuera de git) actualizada con la nueva narrativa.
+- Presentación nueva en `presentacion/defensa/` (pptxgenjs): 18 diapositivas + 8 de respaldo, sin
+  comentarios meta en las diapositivas, guion en las notas del orador, cifras leídas de
+  `datos.json`.
+- Nada se ha confirmado (commit) a la espera de que el autor lo revise con la tutora, porque cambia
+  conclusiones de la memoria aprobada.
+
+### Reproducibilidad
+
+```bash
+PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/25_controles_revision.py cp
+PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/25_controles_revision.py ajustada
+PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/25_controles_revision.py lgbm_silo
+# semillas (en paralelo; ~25 min cada una)
+SEMILLAS=1 TORCH_HILOS=2 PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/25_controles_revision.py semillas
+SEMILLAS=2 COMPROBAR_42=0 TORCH_HILOS=2 PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/25_controles_revision.py semillas
+SEMILLAS=3 COMPROBAR_42=0 TORCH_HILOS=3 PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/25_controles_revision.py semillas
+SEMILLAS=4 COMPROBAR_42=0 TORCH_HILOS=3 PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/25_controles_revision.py semillas
+PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/22_significancia.py --desde-csv
+PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/24_figuras_memoria.py
+cd memoria && bash compilar.sh && cd ..
+PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe presentacion/defensa/datos_presentacion.py
+cd presentacion/defensa && node construir.js
+```
+
+Salidas: `reports/controles_revision.csv`, `reports/por_serie_*_test.csv`,
+`reports/significancia_wilcoxon.csv`, `presentacion/defensa/datos.json`. Pruebas: 74 pasan; ruff
+limpio en los ficheros tocados.
+
+---
+
 ## Plantilla para futuras entradas
 
 ```markdown

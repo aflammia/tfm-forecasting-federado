@@ -44,6 +44,10 @@ SEMANAS_ANIO = 52
 # --- Parámetros de sector (con fuente; se recorren en el análisis de sensibilidad) -------------
 # Margen bruto del comercio de alimentación: FMI y las cuentas de Kroger sitúan el margen bruto
 # en el entorno del 21-22% de la venta. Se recorre 18-26%.
+# NOTA (Sesión 35): con el supuesto neutral de más abajo, coste = 0,5*[v(1-m) + v*m] = v/2, así que
+# el margen se CANCELA y esta dimensión no cambia el resultado. Se mantiene solo para no alterar
+# el formato de valor_negocio.csv; la memoria lo explica así. El margen solo importaría con un
+# reparto asimétrico entre sobreprevisión e infraprevisión, que no se estima.
 MARGEN_BRUTO = [0.18, 0.22, 0.26]
 # Merma de perecederos: los informes del sector europeo sitúan entre el 5% y el 7% de los
 # perecederos, que a su vez son ~50% de la venta de un supermercado (IEEP, 2024).

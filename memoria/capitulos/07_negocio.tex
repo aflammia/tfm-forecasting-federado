@@ -10,15 +10,16 @@ problema (RQ4).
 \subsection{Qué comparación tiene sentido económico}
 
 La comparación relevante para la decisión de negocio no es la del modelo federado frente al mejor
-método del estudio, sino frente a lo que cada operador podría hacer por su cuenta. Un operador que
-no puede acceder a los datos de sus competidores tiene dos opciones: entrenar en solitario
-(condición A) o participar en una federación y personalizar el resultado (condición E). La
-diferencia entre ambas es el valor de colaborar, y es la que se cuantifica aquí.
+método del estudio, sino frente a lo que cada operador podría hacer por su cuenta. Dentro de la
+familia de modelos que se pueden federar —las redes neuronales—, un operador que no accede a los
+datos de sus competidores tiene dos opciones: entrenar en solitario (condición A) o participar en
+una federación y personalizar el resultado (condición E). Las secciones siguientes cuantifican la
+diferencia entre ambas.
 
-Se descarta deliberadamente anclar el análisis en el LightGBM global. Aunque sea el mejor método,
-requiere reunir datos crudos de todas las tiendas, que es precisamente lo que el escenario excluye.
-Usarlo como referencia produciría un resultado engañoso, favorable o desfavorable según cómo se
-plantease.
+Esa no es, sin embargo, la única alternativa que un operador tiene a su alcance sin colaborar. La
+\cref{sec:mejor_alternativa_local} compara además el resultado con los mejores métodos que no
+requieren datos ajenos —la media móvil y un LightGBM entrenado solo con las tiendas del propio
+operador—, y esa comparación cambia la lectura del resultado.
 
 \subsection{Separación entre lo medido y lo supuesto}
 
@@ -46,12 +47,12 @@ las ocho semanas de prueba, el error absoluto agregado pasa de 4,90 millones de 
 condición A a 4,09 millones en la condición E. Se evitan por tanto \textbf{807.857 unidades de
 error en ocho semanas}, lo que equivale a una reducción del \textbf{16,50\,\%} del error total.
 
-Conviene detenerse en este número, porque difiere sustancialmente del $6{,}57\,\%$ de mejora en la
-mediana por serie que recoge el \cref{cap:resultados}. Ambos son correctos y miden cosas distintas:
-la mediana describe a la serie típica, mientras que el agregado ponderado describe el efecto sobre
-el conjunto del negocio. Que el segundo sea muy superior indica que la personalización mejora
-especialmente en las series de mayor volumen, lo cual es favorable desde el punto de vista
-económico.
+Conviene detenerse en este número, porque contrasta con el efecto despreciable que el
+\cref{cap:resultados} encuentra en la serie típica ($r=0{,}06$, con E ganando en 891 de las 1.655
+series). Ambos resultados son compatibles y miden cosas distintas: el contraste pareado trata igual
+a todas las series, mientras que el agregado ponderado describe el efecto sobre el conjunto del
+negocio. Que el segundo sea muy superior indica que la personalización mejora especialmente en las
+series de mayor volumen, lo cual es favorable desde el punto de vista económico.
 
 \subsection{Robustez: de dónde procede el ahorro}
 
@@ -83,40 +84,100 @@ lugar de aplicar la personalización de forma indiscriminada. Esa selección cap
 y evitaría el perjuicio. No se ha implementado ni validado en este trabajo, y se propone como
 línea de continuación.
 
+\subsection{Frente a la mejor alternativa que no requiere colaborar}
+\label{sec:mejor_alternativa_local}
+
+El ahorro anterior mide lo que gana un operador que pasa de la condición A a la E. Pero la condición
+A no es lo mejor que un operador puede hacer solo. La \cref{tab:alternativas_locales} recoge el
+error ponderado por volumen, sobre las mismas 1.655 series, de todos los métodos relevantes para esta
+pregunta.
+
+\begin{table}[H]
+  \centering
+  \caption[Error ponderado por volumen de las alternativas]{WMAPE agregado ponderado por volumen en
+  el conjunto de prueba, sobre las 1.655 series comunes, y reducción del error frente a la
+  condición A. La última columna indica qué colaboración exige cada método: ninguna, federada (sin
+  mover datos) o centralizada (reuniendo los datos).}
+  \label{tab:alternativas_locales}
+  \begin{tabular}{lrrl}
+    \toprule
+    Método & WMAPE & Reducción & Colaboración \\
+    \midrule
+    A — Local (red por tienda)           & 0,1064 & —            & Ninguna \\
+    D — Federado                         & 0,1099 & $-$3,4\,\% & Federada \\
+    E — Federado + personalización       & 0,0888 & 16,5\,\% & Federada \\
+    C — Centralizado, red ajustada       & 0,0953 & 10,4\,\% & Centralizada \\
+    Media móvil (4 semanas)              & 0,0868 & 18,4\,\% & Ninguna \\
+    LightGBM por silo                    & 0,0758 & 28,8\,\% & Ninguna \\
+    LightGBM global                      & 0,0742 & 30,2\,\% & Centralizada \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Dentro de las redes neuronales, E es la mejor opción también en volumen, por delante incluso del
+modelo centralizado con la arquitectura ajustada, que es el mejor de las cinco condiciones en la
+mediana por serie (\cref{sec:controles}). Pero dos métodos que cualquier operador puede aplicar sin
+colaborar con nadie superan a la condición E en volumen: la media móvil de cuatro semanas, por poco, y un LightGBM entrenado solo con las tiendas del
+propio operador, con claridad. La consecuencia para la RQ3 es directa: \textbf{el ahorro de
+1,8 millones de euros es el valor de federar frente a entrenar una red por tienda, no el valor de
+colaborar frente a la mejor opción disponible}. Frente a esa mejor opción, en este conjunto de datos,
+el esquema federado estudiado no aporta ahorro.
+
+La comparación entre los dos LightGBM añade un dato más general. Entrenar con las tiendas de los tres
+operadores en lugar de solo con las propias reduce el error agregado del 0,0758 al 0,0742, un
+2,0\,\%. Es una cota orientativa de lo que vale compartir datos con el mejor modelo del estudio,
+incluso si se compartieran sin restricciones. Con datos tan homogéneos en su estructura como los de
+estos silos —que son formatos de una misma cadena—, la información que aporta cada operador a los
+demás es escasa, y es difícil que un esquema de colaboración extraiga mucho más.
+
 \subsection{La parte monetaria}
 
-Para traducir las unidades a euros se emplea el siguiente razonamiento. Una unidad mal prevista
-acaba, o bien en exceso de inventario que en categorías perecederas termina en merma —perdiéndose
-el coste del producto—, o bien en una rotura de stock, perdiéndose el margen de la venta no
-realizada. Sin el desglose entre sobreprevisión e infraprevisión, se adopta el supuesto neutral de
-promediar ambos costes.
+Para traducir a euros las unidades de error evitadas frente a A se emplea el siguiente
+razonamiento. Una unidad mal prevista acaba, o bien en exceso de inventario que en categorías
+perecederas termina en merma —perdiéndose el coste del producto, $v(1-m)$ para un valor de venta $v$
+y un margen bruto $m$—, o bien en una rotura de stock, perdiéndose el margen de la venta no
+realizada, $v\,m$. Sin el desglose entre sobreprevisión e infraprevisión, se adopta el supuesto
+neutral de promediar ambos costes. Con ese supuesto el margen se cancela: el coste medio por unidad
+es $\tfrac{1}{2}[v(1-m) + v\,m] = v/2$, sea cual sea $m$. El margen solo influiría con un reparto
+asimétrico entre los dos tipos de error, que este análisis no estima.
 
-Tres parámetros se recorren en el análisis de sensibilidad. El \textbf{margen bruto} del comercio de
-alimentación, que las referencias del sector sitúan en torno al 21–22\,\% de la venta, se recorre
-entre el 18 y el 26\,\%. La \textbf{fracción del error que llega a generar coste} —el resto lo
-absorben el stock de seguridad, la reposición intradía o el propio surtido— se recorre entre el 20 y
-el 50\,\%. Y el \textbf{valor medio de la unidad vendida}, que es el parámetro más incierto por
-ausencia de precios en los datos, se recorre entre 1 y 3\,€.
+Quedan por tanto dos parámetros en el análisis de sensibilidad. La \textbf{fracción del error que
+llega a generar coste} —el resto lo absorben el stock de seguridad, la reposición intradía o el
+propio surtido— se recorre entre el 20 y el 50\,\%. Y el \textbf{valor medio de la unidad
+vendida}, que es el parámetro más incierto por ausencia de precios en los datos, se recorre entre 1 y
+3\,€.
 
-Anualizando las 807.857 unidades del periodo de prueba, el resultado se muestra en la
-\cref{fig:sensibilidad}.
+Las 807.857 unidades del periodo de prueba se anualizan multiplicando por 52/8. Es una
+simplificación: las ocho semanas de prueba van de mediados de junio a principios de agosto, y la
+anualización supone que el resto del año se comporta igual, sin la campaña de Navidad ni otros picos
+estacionales. Se supone también que el coste crece de forma lineal con el error absoluto, cuando en
+la práctica el stock de seguridad responde a la variabilidad del error y no a su suma. El resultado
+se muestra en la \cref{fig:sensibilidad}.
 
 \begin{figure}[H]
   \centering
   \includegraphics[width=0.82\textwidth]{negocio_sensibilidad.png}
-  \caption[Sensibilidad del ahorro anual estimado]{Ahorro anual estimado para el conjunto de las 54
-  tiendas, con margen bruto fijado en el 22\,\%, en función de los dos parámetros más inciertos.}
+  \caption[Sensibilidad del ahorro anual estimado]{Ahorro anual estimado de la condición E frente a
+  la A para las 53 tiendas analizadas, en función de los dos parámetros del modelo monetario. Con el
+  supuesto neutral de reparto de errores, el margen bruto no influye en el resultado.}
   \label{fig:sensibilidad}
 \end{figure}
 
-El rango completo del análisis va de 0,53 a 3,94 millones de euros anuales para el conjunto de la
-red. El escenario central —margen del 22\,\%, un 35\,\% del error con coste asociado y un valor
-unitario de 2\,€— arroja \textbf{aproximadamente 1,84 millones de euros anuales}, del orden de
-35.000\,€ por tienda y año.
+El rango completo del análisis va de 0,53 a 3,94 millones de euros anuales para las 53 tiendas
+analizadas: la que abrió en abril de 2017 apenas tiene historial de entrenamiento y las condiciones
+A y E no la cubren. El escenario
+central —un 35\,\% del error con coste asociado y un valor unitario de 2\,€— arroja
+\textbf{aproximadamente 1,84 millones de euros anuales}, del orden de 35.000\,€ por tienda y año.
 
-Estas cifras deben leerse como un orden de magnitud, no como una estimación precisa. Su valor está
-en indicar que el beneficio potencial es lo bastante grande como para justificar el coste de montar
-la infraestructura necesaria.
+Las cifras anteriores corresponden a la semilla 42. Repitiendo A y E con otras cuatro semillas
+(\cref{sec:semillas}), la reducción del error ponderado por volumen oscila entre el 9,3 y el
+20,4\,\%, y el escenario central entre 0,95 y 2,34 millones de euros anuales. La reducción es
+positiva en todas las repeticiones, pero su magnitud varía en un factor de dos, sobre todo por la
+variabilidad del modelo local.
+
+Estas cifras deben leerse como un orden de magnitud y siempre junto con la
+\cref{sec:mejor_alternativa_local}: cuantifican lo que se gana al pasar de una red por tienda a una
+red federada y personalizada, no lo que se gana frente a la mejor alternativa sin colaborar.
 
 \section{Aprendizaje federado frente a \emph{data clean rooms} (RQ4)}
 

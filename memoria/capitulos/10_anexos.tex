@@ -60,8 +60,10 @@ recogen aquí porque forman parte del resultado de ingeniería del trabajo.
     de núcleos, y las máquinas más pequeñas no tenían capacidad disponible en la región elegida.
     Ello obligó a rediseñar la arquitectura de cuatro nodos a tres, alojando el agregador en uno de
     los silos. Es un patrón legítimo en federaciones entre organizaciones, en las que con frecuencia
-    uno de los participantes hospeda la coordinación, y no altera el aislamiento de los datos: el
-    agregador solo maneja parámetros y un conjunto de validación de referencia.
+    uno de los participantes hospeda la coordinación. No altera el aislamiento de los datos de
+    entrenamiento, aunque el conjunto de validación conjunto con el que el agregador elige la mejor
+    ronda reside en esa máquina, una simplificación que se discute en la
+    \cref{sec:supuestos_simulacion}.
 
   \item \textbf{Consistencia eventual de la nube.} Varios recursos recién creados no eran
     consultables de inmediato, lo que obligó a introducir reintentos selectivos en el

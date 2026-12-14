@@ -13,6 +13,13 @@ paralelo: un stack **MLOps de producción** que impresione a reclutadores de Big
 
 **Tesis a demostrar:** `Local < Federado ≈ Centralizado`, y la personalización mejora los silos más atípicos.
 
+**Resultado (revisión de diciembre de 2026, Sesión 36):** la tesis se sostiene *dentro de las redes
+neuronales* y solo con la mejor arquitectura de cada condición elegida en validación (A 0,1476 >
+D 0,1429 > E 0,1379 ≈ C ajustada 0,1373). Con la red original (64/32) el centralizado era el peor.
+La ventaja de E sobre A es pequeña y no estable entre semillas. Frente a métodos no federados, E
+pierde: la media móvil es ligeramente mejor y un LightGBM por silo (sin colaborar) es claramente
+mejor. No presentes la tesis original como resultado sin estos matices.
+
 ## Decisiones ya tomadas (NO reabrir sin motivo)
 
 - **Dataset:** Corporación Favorita — Kaggle `store-sales-time-series-forecasting`. Ya descargado en `data/raw/`.

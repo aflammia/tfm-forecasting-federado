@@ -1,32 +1,36 @@
 \chapter{Discusión}
 \label{cap:discusion}
 
-\section{Por qué centralizar empeora el modelo}
+\section{Por qué centralizar empeoraba el modelo}
 
-El resultado que más se aparta de la intuición es la ordenación A $<$ B $<$ C: cuantos más datos se
-agregan en un único modelo, peor predice. Conviene subrayar que no es un problema de
+Con la red original, el resultado que más se aparta de la intuición es la ordenación A $<$ B $<$ C:
+cuantos más datos se agregan en un único modelo, peor predice. No era un problema de
 subentrenamiento, ya que se descartó explícitamente aumentando la paciencia de la parada temprana
 sin obtener mejora alguna.
 
-La explicación coherente con lo observado en los datos es la heterogeneidad entre tiendas. Como se
-describió en el \cref{cap:materiales}, los silos difieren sobre todo en escala de venta —con
-factores de dos a tres— y en intensidad promocional. Un modelo único con capacidad limitada
-—4.985 parámetros— debe repartir esa capacidad entre comportamientos que no son intercambiables, y
-acaba aprendiendo un compromiso que no sirve bien a ninguno. El modelo local, en cambio, dedica
-toda su capacidad a una única tienda.
+La explicación que se propuso en la primera versión de este trabajo era la heterogeneidad entre
+tiendas combinada con la poca capacidad de la red. Como se describió en el \cref{cap:materiales},
+los silos difieren sobre todo en escala de venta —con factores de dos a tres— y en intensidad
+promocional. Un modelo único con 4.985 parámetros debe repartir esa capacidad entre comportamientos
+que no son intercambiables, y acaba aprendiendo un compromiso que no sirve bien a ninguno. El modelo
+local, en cambio, dedica toda su capacidad a una única tienda.
 
-Este razonamiento sugiere que la ordenación observada no es una propiedad universal, sino el
-resultado de la relación entre la capacidad del modelo, el volumen de datos por entidad y el grado
-de heterogeneidad. Un modelo con mucha mayor capacidad podría absorber la heterogeneidad en lugar de
-promediarla. De hecho, el LightGBM global —que es precisamente un modelo global sobre datos
-agrupados— es el mejor método del estudio, lo que apoya esa lectura: no es la agregación de datos lo
-que perjudica, sino la agregación con un modelo cuya capacidad no da para representar las
-diferencias.
+El control con la arquitectura ajustada (\cref{sec:controles}) confirma esa explicación. Con una red
+de 128 y 64 neuronas, el modelo global pasa de ser el peor de las cinco condiciones al mejor, y el
+local empeora. La ordenación A $<$ B $<$ C no es, por tanto, una propiedad del problema, sino de la
+relación entre la capacidad del modelo y el volumen de datos de cada entidad: una red pequeña
+favorece al modelo que solo tiene que servir a una tienda, y una red mayor, al que dispone de los
+datos de todas. Que el LightGBM global, un modelo de gran capacidad efectiva entrenado sobre datos
+agrupados, sea el mejor método del estudio apunta en la misma dirección.
+
+La lección metodológica es que comparar esquemas de entrenamiento con una única arquitectura fija
+puede invertir la conclusión. Cada esquema debería compararse con su mejor configuración, elegida en
+validación, que es lo que hace la \cref{fig:configuracion}.
 
 \section{Por qué el federado necesita personalización}
 
 La condición D hereda el problema de C: FedAvg construye un modelo único para todos los
-participantes, y por tanto está sujeto a la misma tensión. Que D (0,1507) resulte mejor que C
+participantes, y con la red original está sujeto a la misma tensión. Que D (0,1507) resulte mejor que C
 (0,1736) pero peor que A (0,1476) encaja bien en esa lectura. El promediado federado actúa como una
 regularización que impide que el modelo se especialice en ningún silo, lo que lo protege frente al
 compromiso extremo de C pero no lo hace competitivo frente a un modelo dedicado.
@@ -35,23 +39,44 @@ La personalización resuelve exactamente esa carencia: parte de un punto de inic
 capturado la estructura compartida entre silos —estacionalidad, efecto de festivos, comportamiento
 de las familias— y dedica un ajuste corto a las particularidades de cada tienda. El contraste D
 \emph{vs} E, que es uno de los más fuertes del estudio, confirma que ese es el mecanismo que hace
-funcionar al esquema.
+funcionar al esquema. El control C+P añade un matiz relevante: el mismo ajuste fino aplicado al
+modelo centralizado original apenas lo mejora, y E le supera con el efecto más grande del estudio. El
+punto de partida federado se personaliza mucho mejor que el centralizado, probablemente porque
+FedAvg, al promediar, produce un modelo menos comprometido con ningún silo y más fácil de
+especializar. Es una interpretación, no un resultado aislado.
 
 Esta observación coincide con la motivación de FedPer \parencite{arivazhagan2019} y con la línea de
 trabajo de \textcite{long2025pacfl}, que también renuncian al modelo único cuando los participantes
 son suficientemente distintos.
 
+\subsection*{Un mecanismo concreto: la tabla de \emph{embeddings} de tienda}
+
+Hay además una razón más específica, ligada a cómo se agregan los parámetros. La tabla de
+\emph{embeddings} de tienda tiene 54 filas, una por tienda, y FedAvg la promedia entera en cada
+ronda. Pero cada silo solo actualiza las filas de sus propias tiendas: las demás le llegan del
+modelo global y las devuelve sin cambios. Al promediar, la actualización que el silo Grande aplica a
+la fila de una de sus tiendas se multiplica por la cuota de filas de ese silo y se mezcla con dos
+copias sin actualizar de esa misma fila. En la práctica, el vector de cada tienda aprende mucho más
+despacio en D que en A, y ese vector es la principal vía que tiene la red para distinguir una tienda
+de otra.
+
+Esto explicaría a la vez por qué D queda por detrás de A y por qué la personalización, que actualiza
+esas filas solo con los datos de la tienda, recupera tanto. Es una hipótesis que no se ha contrastado
+de forma aislada. La forma directa de hacerlo sería excluir la tabla de tiendas de la agregación
+—cada silo conserva sus filas, al estilo de FedPer— y comparar con D.
+
 \section{Por qué el ajuste de hiperparámetros no se propagó}
 
-El ajuste de arquitectura mejoró de forma clara el proxy agrupado y la condición D, pero perjudicó a
-la condición E. La hipótesis más consistente con el diseño del experimento es un desajuste entre la
+El ajuste de arquitectura mejoró de forma clara el proxy agrupado y las condiciones B, C y D, pero
+perjudicó a las dos que trabajan con los datos de una sola tienda: la condición A y la
+personalización de E. La hipótesis más consistente con el diseño del experimento es un desajuste entre la
 capacidad del modelo y el volumen de datos disponible en cada etapa del proceso.
 
 La arquitectura ganadora es sensiblemente más ancha que la original. Esa capacidad adicional es
 provechosa mientras el modelo se entrena con las cerca de 294.000 filas agregadas de los tres silos,
-que es el caso del proxy y del entrenamiento federado. En la etapa de personalización, en cambio,
-cada modelo se ajusta con apenas unos cientos de filas de una única tienda, y una red más ancha
-sobreajusta con más facilidad. El ajuste óptimo para una etapa resulta así perjudicial para la
+que es el caso del proxy y del entrenamiento federado. En la etapa de personalización y en el modelo
+local, en cambio, cada modelo se ajusta con apenas unos miles de filas de una única tienda, y una red
+más ancha sobreajusta con más facilidad. El ajuste óptimo para una etapa resulta así perjudicial para la
 siguiente.
 
 La consecuencia metodológica es que en un proceso por etapas los hiperparámetros no deberían
@@ -60,40 +85,53 @@ la etapa de personalización es una línea natural de continuación que este tra
 
 \section{Por qué falló la corrección de sesgo}
 
-El fracaso de la corrección de \emph{smearing} tiene una explicación estadística directa. El factor
-de Duan es la media de la exponencial de los residuos; la exponencial amplifica de forma
-desproporcionada los residuos grandes, de modo que con muestras pequeñas unos pocos valores atípicos
-bastan para disparar el factor. Al calcularlo por tienda, sobre unos cientos de observaciones, la
-estimación resultó inestable, con valores hasta 7,41 cuando lo esperable en un modelo bien calibrado
-es un valor próximo a uno.
+El factor de Duan es la media de la exponencial de los residuos en escala logarítmica. La
+exponencial amplifica de forma desproporcionada los residuos positivos grandes —semanas en que la
+venta real supera con mucho a la prevista, frecuentes en series con picos y con ceros—, de modo que
+la media queda dominada por la cola. El problema no es el tamaño de la muestra: cada tienda aporta
+unas 5.500 filas de entrenamiento. Es que el estimador supone errores de varianza constante, y dentro
+de una tienda conviven familias de escala y volatilidad muy distintas, cuyos residuos se mezclan en
+un único factor.
 
 La corrección no es errónea como concepto —el sesgo de retransformación que pretende corregir es
-real—, sino que fue mal aplicada al estimarla sobre muestras demasiado pequeñas. Calcular un factor
-único global sobre el conjunto agregado promediaría mejor los atípicos y es una posibilidad
-razonable, que se deja anotada como trabajo futuro sin afirmar que vaya a funcionar.
+real—, pero el estimador elegido no se ajusta a la estructura de los residuos. Un factor global no lo
+resolvería, porque la mediana de los factores por tienda ya era 1,87. Las alternativas razonables
+son un factor por familia, que agrupe residuos de escala parecida, o un estimador robusto; quedan
+como trabajo futuro.
 
 \section{El federado frente a los métodos no federados}
 
-El resultado más incómodo para la tesis del trabajo es que el mejor método sigue siendo un LightGBM
-global, con una ventaja de casi el 4\,\% que el contraste estadístico confirma como real. Dos
-consideraciones matizan su alcance sin negarlo.
+El resultado más incómodo para la tesis del trabajo es que el mejor método sigue siendo LightGBM,
+con una ventaja sobre la mejor condición federada que el contraste estadístico confirma como real
+($r=0{,}41$). El control con un LightGBM por silo agrava la objeción en lugar de matizarla: cada
+silo, entrenando solo con sus datos, obtiene prácticamente el mismo resultado que el LightGBM global
+(0,1317 frente a 0,1320 de mediana; 2\,\% de mejora por volumen al juntar los datos). En este
+conjunto de datos, el mejor modelo no necesita colaboración, y la colaboración aporta poco a ese
+modelo.
 
-La primera es de aplicabilidad. El LightGBM global requiere reunir los datos crudos de todas las
-tiendas en un mismo lugar. Dentro de una cadena eso es viable, y en ese caso la recomendación de
-este trabajo sería usar LightGBM y no un esquema federado. Entre operadores que compiten, que es el
-escenario que motiva el trabajo, esa opción no está sobre la mesa; la comparación pertinente pasa a
-ser entonces con la condición A, que es lo que cada operador podría hacer en solitario.
-
-La segunda es de naturaleza del modelo. Los árboles potenciados por gradiente siguen siendo muy
-competitivos en datos tabulares, y además no se prestan al promediado de parámetros en que se basa
-FedAvg: no existe una operación equivalente a promediar pesos entre dos conjuntos de árboles. Federar
-un modelo de esa familia exigiría esquemas distintos, lo que constituye una limitación estructural
-del enfoque y no un defecto de la implementación.
+Dos consideraciones sitúan este resultado sin negarlo. La primera es de naturaleza del modelo. Los
+árboles potenciados por gradiente siguen siendo muy competitivos en datos tabulares y no se prestan
+al promediado de parámetros en que se basa FedAvg: no existe una operación equivalente a promediar
+pesos entre dos conjuntos de árboles. Federar un modelo de esa familia exige esquemas distintos, y
+la pregunta de si el aprendizaje federado aporta valor a un modelo ya competitivo queda abierta. La
+segunda es de representatividad: los tres silos son formatos de una misma cadena, con un
+comportamiento parecido en lo esencial, de modo que cada uno dispone por sí solo de datos de sobra
+para un modelo de árboles. Entre operadores más pequeños o más distintos, el valor de la
+colaboración podría ser mayor, pero no se ha medido.
 
 Conviene también situar el resultado frente a la literatura: la observación de
 \textcite{petropoulos2024} de que los métodos sencillos son sorprendentemente competitivos en
-previsión minorista se ve confirmada aquí de forma clara, ya que una media móvil de cuatro semanas
-compite de tú a tú con toda la maquinaria federada.
+previsión minorista se confirma aquí de forma clara. Una media móvil de cuatro semanas es incluso
+ligeramente mejor que la mejor condición federada, tanto serie a serie como ponderando por volumen
+(0,0868 frente a 0,0888).
+
+La conclusión práctica es que, para un operador aislado, la decisión relevante no es «red local o
+red federada», sino qué modelo usar, y en estos datos la respuesta es un LightGBM propio. El valor
+del esquema federado que este trabajo puede defender es más limitado: dentro de la familia de redes
+neuronales, y con la arquitectura adecuada a cada etapa, la federación con personalización iguala a
+la centralización sin mover datos crudos. Eso es relevante si el modelo a desplegar tiene que ser una
+red —por ejemplo, para compartir representaciones entre tareas o para incorporar datos no tabulares—,
+pero no lo es frente a la mejor alternativa disponible en este conjunto de datos.
 
 \section{Limitaciones}
 
@@ -120,6 +158,40 @@ venden por peso, de modo que la magnitud «unidad» no es homogénea entre categ
 La evaluación se realiza sobre un único horizonte de ocho semanas y un único corte temporal. Una
 validación con varios orígenes de previsión —desplazando repetidamente la ventana— daría una
 estimación más estable de las diferencias, y es una mejora natural que este trabajo no incorpora.
+La repetición con otras semillas (\cref{sec:semillas}) muestra que la variabilidad entre
+ejecuciones es del mismo orden que algunas de las diferencias comparadas, en particular la de A
+frente a E.
+
+\subsection{Asimetría en el ajuste de hiperparámetros}
+
+La búsqueda de arquitectura se hizo una sola vez, sobre un proxy que coincide con la condición C, y
+se trasladó después al resto. Favorece por tanto a C. La forma correcta sería una búsqueda por
+condición, cada una con su propio criterio de validación. Por coste, se aproximó comparando dos
+configuraciones por condición, lo que basta para mostrar que la ordenación depende de la
+arquitectura, pero no para dar por cerrada la distancia exacta entre condiciones.
+
+\subsection{Supuestos de la simulación que no se sostendrían entre competidores}
+\label{sec:supuestos_simulacion}
+
+Tres decisiones de implementación, razonables dentro de una misma cadena, no serían posibles tal cual
+entre empresas que no comparten datos:
+
+\begin{itemize}
+  \item \textbf{La validación conjunta.} La mejor ronda de D se elige por la pérdida sobre un
+    conjunto de validación con filas de los tres silos, que en el despliegue en Azure residía en la
+    máquina de uno de ellos. Entre competidores habría que usar evaluación federada: cada silo
+    calcula la pérdida sobre su propia validación y el coordinador solo recibe el promedio.
+  \item \textbf{La estandarización.} Las medias y desviaciones de la puntuación z se calcularon
+    sobre el entrenamiento de todas las tiendas a la vez. En un despliegue real, cada participante
+    normalizaría con sus propios estadísticos o se acordarían unos agregados.
+  \item \textbf{El catálogo común de tiendas.} La tabla de \emph{embeddings} supone una
+    numeración común de las 54 tiendas, que operadores distintos no compartirían. Con
+    \emph{embeddings} de tienda locales, como se propone más arriba, este supuesto desaparece.
+\end{itemize}
+
+Ninguno de los tres mueve datos de ventas entre silos durante el entrenamiento, pero sí indican que
+la frase «los datos nunca salen del silo» describe el entrenamiento y no el sistema completo tal como
+se ha simulado.
 
 \subsection{Privacidad}
 

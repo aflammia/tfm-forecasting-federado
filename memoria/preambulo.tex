@@ -34,6 +34,7 @@
 
 % --- Encabezados ---
 \usepackage{fancyhdr}
+\setlength{\headheight}{14.5pt}
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\small\nouppercase{\leftmark}}
@@ -55,6 +56,7 @@
 \Crefname{equation}{Ecuación}{Ecuaciones}
 
 % --- Bibliografía en APA 7.ª (coherente con docs/REFERENCIAS.md) ---
+\usepackage{csquotes}
 \usepackage[style=apa,backend=biber,natbib=true]{biblatex}
 \DeclareLanguageMapping{spanish}{spanish-apa}
 \addbibresource{bibliografia.bib}

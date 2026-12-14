@@ -5,46 +5,46 @@
 
 \subsection*{RQ1 — ¿Mejora el modelo federado al local y se aproxima al centralizado?}
 
-La respuesta es doble y ninguna de sus dos mitades coincide con la hipótesis de partida.
+Sí, con dos condiciones: que se personalice y que cada esquema se compare con la arquitectura que le
+conviene.
 
-El modelo federado \emph{sin personalizar} \textbf{no} mejora al local: con un WMAPE de 0,1507
-frente a 0,1476, es significativamente peor, y la diferencia es muy consistente entre series. Solo
-al añadir un ajuste fino por tienda el esquema federado se convierte en la mejor de las cinco
-condiciones, con 0,1379.
+El modelo federado \emph{sin personalizar} no mejora al local: con la red original es
+significativamente peor, con un efecto moderado. Solo al añadir un ajuste fino por tienda el esquema
+federado supera al local. Esa ventaja, sin embargo, es pequeña en la serie típica —efecto
+despreciable, y no estable entre semillas— y apreciable solo ponderando por volumen, donde el error
+baja un 16,5\,\%.
 
-En cuanto a la aproximación al centralizado, la pregunta resulta estar mal planteada para este
-conjunto de datos: el modelo centralizado no es el techo de rendimiento que la formulación
-presupone, sino el peor de los cinco. La ordenación observada, A $<$ B $<$ C, indica que agregar
-datos de tiendas heterogéneas en un único modelo de capacidad limitada degrada el resultado en
-lugar de mejorarlo. En consecuencia, la métrica de «porcentaje de brecha recuperada» que se había
-previsto como indicador principal carece de sentido aquí, porque su premisa no se cumple. La
-afirmación correcta es más fuerte que la prevista: el esquema federado con personalización supera
-tanto al local como al centralizado.
+En cuanto a la aproximación al centralizado, la respuesta depende de la capacidad de la red. Con la
+red original, el centralizado es el peor de los cinco y la pregunta parecía mal planteada. Con la
+arquitectura ajustada, el centralizado pasa a ser el mejor (0,1373) y el federado con
+personalización queda prácticamente a su altura (0,1379): el centralizado gana en algo más de la
+mitad de las series con un efecto pequeño, y el federado gana ponderando por volumen. Con la mejor
+configuración de cada condición se obtiene así la ordenación de la hipótesis de partida, Local $<$
+Federado $\approx$ Centralizado, con la cautela de que la búsqueda de arquitectura se hizo sobre el
+propio modelo centralizado.
 
 \subsection*{RQ2 — ¿Supera el federado a los métodos convencionales?}
 
-Solo parcialmente. La condición E supera con claridad a la persistencia, al estacional y al
-suavizado exponencial. Frente a la media móvil de cuatro semanas la ventaja existe pero es mínima:
-sobre las series comunes es estadísticamente significativa, con un tamaño de efecto del 0,74\,\%.
-Y frente a un LightGBM global entrenado sobre datos agrupados, el esquema federado \textbf{pierde}
-por un 3,95\,\%, diferencia que el contraste confirma como real.
+No a los más competitivos. La condición E supera con claridad a la persistencia, al estacional y al
+suavizado exponencial. Pero una media móvil de cuatro semanas es ligeramente mejor, tanto serie a
+serie —con un efecto pequeño— como ponderando por volumen. Y LightGBM es claramente mejor, incluso
+cuando cada silo lo entrena solo con sus propios datos.
 
-La conclusión honesta es que el aprendizaje federado no es superior a los mejores métodos no
-federados en este problema. Su interés no reside en la precisión absoluta sino en que alcanza un
-rendimiento comparable \emph{sin necesidad de centralizar los datos}, que es justamente lo que los
-métodos que lo superan sí requieren.
+La conclusión honesta es que en este problema el aprendizaje federado no supera a los mejores métodos
+disponibles, y que el mejor de ellos no necesita colaboración.
 
 \subsection*{RQ3 — ¿Qué valor económico genera?}
 
-Ponderando por volumen, la colaboración federada con personalización reduce el error de previsión
-un 16,50\,\% respecto a que cada tienda entrene en solitario, lo que supone evitar 807.857 unidades
-de error en ocho semanas. Traducido con parámetros de sector, el ahorro anual estimado para la red
-de 54 tiendas se sitúa entre 0,5 y 3,9 millones de euros, con un escenario central en torno a 1,8
-millones, del orden de 35.000\,€ por tienda y año.
+Frente a que cada tienda entrene su propia red, la colaboración federada con personalización reduce
+el error ponderado por volumen un 16,50\,\%, lo que supone evitar 807.857 unidades de error en ocho
+semanas. Traducido con parámetros de sector, el ahorro anual estimado para las 53 tiendas analizadas
+se sitúa entre 0,5 y 3,9 millones de euros, con un escenario central en torno a 1,8 millones. La
+cifra depende de la ejecución: con otras semillas, la reducción del error oscila entre el 9 y el 20\,\%, con una media del 16\,\%, y el escenario
+central, entre 0,95 y 2,34 millones de euros.
 
-Ese beneficio, sin embargo, no es uniforme: se concentra en las series de mayor volumen —las 50
-primeras explican el 84,6\,\% del total— y casi la mitad de las series empeoran. Una implantación
-real debería seleccionar por serie, sobre validación, entre el modelo personalizado y el local.
+Ese valor debe leerse en sus términos. Se concentra en las series de mayor volumen y casi la mitad de
+las series empeoran. Y, sobre todo, la red local no es lo mejor que un operador puede hacer solo:
+frente a una media móvil o a un LightGBM propio, el esquema federado estudiado no genera ahorro.
 
 \subsection*{RQ4 — ¿Por qué federado y no un \emph{data clean room}?}
 
@@ -64,21 +64,29 @@ que sin garantías formales el esquema reduce la exposición pero no anonimiza.
 
 \section{Conclusiones generales}
 
-Más allá de las respuestas concretas, el trabajo deja tres conclusiones de alcance más general.
+Más allá de las respuestas concretas, el trabajo deja cuatro conclusiones de alcance más general.
 
 La primera es que \textbf{la personalización no es un añadido opcional al aprendizaje federado sino
 la pieza que lo hace funcionar} en presencia de heterogeneidad. El modelo global federado, tomado
-aisladamente, no llegaba siquiera al modelo local.
+aisladamente, no llegaba siquiera al modelo local; y el mismo ajuste fino aplicado al modelo
+centralizado apenas lo mejora, de modo que el punto de partida federado se presta especialmente a
+personalizarse.
 
-La segunda es que \textbf{más datos no implican mejor modelo si la capacidad del modelo no acompaña}.
-La degradación monótona al centralizar es el resultado más contraintuitivo del estudio, y el hecho
-de que un LightGBM global sí saque partido de esos mismos datos agregados apunta a que el problema
-está en el reparto de capacidad y no en la agregación.
+La segunda es que \textbf{la comparación entre esquemas de entrenamiento depende de la capacidad del
+modelo}. Con una red pequeña, centralizar empeora; con una más ancha, mejora, y la red ancha
+perjudica al modelo local. Comparar esquemas con una arquitectura fija puede invertir la conclusión;
+cada uno debe compararse con su mejor configuración.
 
 La tercera es metodológica: \textbf{optimizar los hiperparámetros de una etapa aislada puede
-perjudicar a la siguiente}. Un ajuste que mejoró el modelo federado en un 7\,\% empeoró la
-personalización posterior, con toda probabilidad por sobreajuste de una arquitectura mayor sobre los
-conjuntos pequeños del ajuste por tienda.
+perjudicar a la siguiente}. Un ajuste que mejoró el modelo federado en un 5\,\% empeoró la
+personalización posterior, por sobreajuste de una arquitectura mayor sobre los datos de una sola
+tienda.
+
+La cuarta es que \textbf{antes de federar conviene medir cuánto vale colaborar}. En este conjunto de
+datos, juntar los datos de los tres silos apenas mejora al mejor modelo disponible, y poco puede
+aportar entonces un esquema de colaboración. Comparar con el mejor modelo que cada
+participante puede entrenar solo, y no únicamente con el modelo centralizado, es lo que permite
+saberlo.
 
 \section{Líneas futuras}
 
@@ -92,7 +100,8 @@ conjuntos pequeños del ajuste por tienda.
     el perjuicio de las que empeoran.
 
   \item \textbf{Ajuste de hiperparámetros específico de la etapa de personalización}, con una
-    arquitectura más contenida que la óptima para el entrenamiento federado.
+    arquitectura más contenida que la óptima para el entrenamiento federado, y personalización a
+    partir del modelo federado ajustado.
 
   \item \textbf{Validación con varios orígenes de previsión}, desplazando la ventana temporal, para
     obtener estimaciones más estables que las de un único corte de ocho semanas.
@@ -103,7 +112,15 @@ conjuntos pequeños del ajuste por tienda.
 
   \item \textbf{Federación de modelos basados en árboles}, que en este problema son los más
     precisos y que no admiten el promediado de parámetros de FedAvg, lo que exigiría esquemas
-    distintos.
+    distintos. La pregunta relevante es si la federación aporta algo a un modelo que ya es
+    competitivo con los datos de un solo participante.
+
+  \item \textbf{\emph{Embeddings} de tienda locales}, excluidos de la agregación al estilo de
+    FedPer, para contrastar la hipótesis de que el promediado de esa tabla explica la desventaja del
+    federado sin personalizar.
+
+  \item \textbf{Búsqueda de arquitectura por condición}, en lugar de trasladar a todas la
+    encontrada sobre el modelo centralizado.
 
   \item \textbf{Evaluación sobre datos de operadores realmente distintos}, que es la limitación de
     fondo del estudio y la que más condicionaría sus conclusiones.

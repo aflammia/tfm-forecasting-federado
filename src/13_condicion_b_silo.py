@@ -24,7 +24,8 @@ from modelo_mlp import ArquitecturaMLP, entrenar, predecir
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def entrenar_por_silo(features: pd.DataFrame, arq: ArquitecturaMLP, lr: float) -> pd.DataFrame:
+def entrenar_por_silo(features: pd.DataFrame, arq: ArquitecturaMLP, lr: float,
+                      semilla: int = 42) -> pd.DataFrame:
     filas = []
     silos = sorted(features["silo"].unique())
     print(f"Entrenando MLP centralizado para {len(silos)} silos...")
@@ -35,7 +36,7 @@ def entrenar_por_silo(features: pd.DataFrame, arq: ArquitecturaMLP, lr: float) -
         eval_ = d[d.split.isin(["val", "test"])]
         print(f"  Silo {silo}: {d['store_nbr'].nunique()} tiendas, {len(train)} filas de train, {len(val)} de val")
 
-        modelo, hist = entrenar(train, val, arq=arq, lr=lr)
+        modelo, hist = entrenar(train, val, arq=arq, lr=lr, semilla=semilla)
         pred = predecir(modelo, eval_)
         fila = eval_[["store_nbr", "family", "week_start", "split"]].copy()
         fila["pred_silo"] = pred

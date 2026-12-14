@@ -102,6 +102,13 @@ def resumen(metricas_serie: pd.DataFrame, cols: tuple[str, ...] = ("wmape", "mas
 
 @dataclass
 class ResultadoWilcoxon:
+    """Resultado de un contraste pareado A frente a B sobre una métrica de error (menor = mejor).
+
+    CORRECCIÓN (Sesión 35): la dirección del efecto se decide con las DIFERENCIAS PAREADAS
+    (estimador de Hodges-Lehmann de a - b), no comparando las dos medianas marginales. Ambas
+    cosas no tienen por qué coincidir: en E frente a la media móvil la mediana de E era menor, pero
+    la media móvil ganaba en más series y con más margen (Wilcoxon a favor de la media móvil).
+    """
     metrica: str
     n_series: int
     mediana_a: float
@@ -109,12 +116,55 @@ class ResultadoWilcoxon:
     estadistico: float
     p_valor: float
     significativo_05: bool
+    # Campos añadidos en la Sesión 35 (con valor por defecto para no romper usos anteriores)
+    n_gana_a: int = 0                  # series en que A tiene menos error que B
+    n_gana_b: int = 0                  # series en que B tiene menos error que A
+    hodges_lehmann: float = float("nan")  # pseudo-mediana de (a - b); > 0 => B mejor
+    ic95_hl: tuple[float, float] = (float("nan"), float("nan"))
+    r_rank_biserial: float = float("nan")  # en [-1, 1]; > 0 => B mejor; |r| < 0,1 despreciable
+    mejor: str = ""                    # "a", "b" o "" si HL == 0
 
     def __repr__(self) -> str:
         signif = "SÍ" if self.significativo_05 else "no"
         return (f"Wilcoxon[{self.metrica}] n={self.n_series} "
                 f"mediana_A={self.mediana_a:.4f} mediana_B={self.mediana_b:.4f} "
-                f"p={self.p_valor:.4g} (significativo al 5%: {signif})")
+                f"HL(A-B)={self.hodges_lehmann:+.4f} r={self.r_rank_biserial:+.3f} "
+                f"p={self.p_valor:.4g} (significativo al 5%: {signif}; mejor: {self.mejor or '-'})")
+
+
+def hodges_lehmann_pareado(d: np.ndarray, confianza: float = 0.95) -> tuple[float, tuple[float, float]]:
+    """Estimador de Hodges-Lehmann de una muestra de diferencias pareadas (mediana de los
+    promedios de Walsh) y su intervalo de confianza basado en la distribución del estadístico de
+    Wilcoxon (aproximación normal, adecuada para n grande).
+
+    Es el estimador del tamaño del efecto que corresponde al test de Wilcoxon de rangos con signo:
+    la mediana de las diferencias o la diferencia de medianas pueden tener signo distinto al del
+    test; Hodges-Lehmann no."""
+    d = np.asarray(d, dtype=float)
+    d = d[~np.isnan(d)]
+    n = len(d)
+    if n == 0:
+        return float("nan"), (float("nan"), float("nan"))
+    i, j = np.triu_indices(n)
+    walsh = np.sort((d[i] + d[j]) / 2.0)
+    hl = float(np.median(walsh))
+    z = stats.norm.ppf(0.5 + confianza / 2)
+    k = int(np.floor(n * (n + 1) / 4 - z * np.sqrt(n * (n + 1) * (2 * n + 1) / 24)))
+    k = max(k, 0)
+    m = len(walsh)
+    return hl, (float(walsh[k]), float(walsh[m - 1 - k]))
+
+
+def rank_biserial_pareado(d: np.ndarray) -> float:
+    """Correlación rank-biserial para datos pareados (Kerby, 2014): (W+ - W-) / (W+ + W-),
+    con d = a - b y descartando ceros. Positiva => a tiene más error => B mejor."""
+    d = np.asarray(d, dtype=float)
+    d = d[(~np.isnan(d)) & (d != 0)]
+    if len(d) == 0:
+        return float("nan")
+    rangos = stats.rankdata(np.abs(d))
+    w_pos, w_neg = rangos[d > 0].sum(), rangos[d < 0].sum()
+    return float((w_pos - w_neg) / (w_pos + w_neg))
 
 
 def comparar_condiciones(
@@ -127,6 +177,9 @@ def comparar_condiciones(
     Test de Wilcoxon pareado (signed-rank) entre dos condiciones, sobre la métrica indicada,
     emparejando por serie (misma tienda×familia en ambas). Es la comprobación de significancia
     central del diseño experimental (Sesión 1 del RESEARCH_LOG): A vs D, C vs D, D vs E, etc.
+
+    Devuelve además el tamaño del efecto (Hodges-Lehmann con IC 95 % y rank-biserial), el
+    recuento de series que gana cada método y el método mejor según las diferencias pareadas.
     """
     merged = metricas_a.merge(metricas_b, on=list(id_cols), suffixes=("_a", "_b"))
     a = merged[f"{metrica}_a"].values
@@ -135,6 +188,9 @@ def comparar_condiciones(
     a, b = a[valid], b[valid]
 
     estadistico, p_valor = stats.wilcoxon(a, b)
+    d = a - b
+    hl, ic = hodges_lehmann_pareado(d)
+    mejor = "b" if hl > 0 else ("a" if hl < 0 else "")
     return ResultadoWilcoxon(
         metrica=metrica,
         n_series=len(a),
@@ -143,6 +199,12 @@ def comparar_condiciones(
         estadistico=float(estadistico),
         p_valor=float(p_valor),
         significativo_05=bool(p_valor < 0.05),
+        n_gana_a=int((d < 0).sum()),
+        n_gana_b=int((d > 0).sum()),
+        hodges_lehmann=hl,
+        ic95_hl=ic,
+        r_rank_biserial=rank_biserial_pareado(d),
+        mejor=mejor,
     )
 
 

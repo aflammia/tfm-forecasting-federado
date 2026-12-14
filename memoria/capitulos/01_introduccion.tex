@@ -7,11 +7,9 @@ La previsión de demanda es una de las decisiones con más consecuencias operati
 distribución alimentaria. De ella dependen los pedidos a proveedor, la asignación de espacio en
 lineal y la planificación de personal, y sus errores se materializan en dos costes de signo
 opuesto: si la previsión se queda corta se produce una rotura de stock, con pérdida de venta y de
-margen; si se pasa, el excedente acaba en merma, especialmente en las categorías perecederas. En
-el comercio de alimentación europeo se estima que entre el 5\,\% y el 7\,\% de los productos
-perecederos se desecha, y los perecederos representan aproximadamente la mitad de la venta de un
-supermercado. Con márgenes netos del sector en torno al 2\,\%, una mejora moderada de la precisión
-de la previsión tiene un efecto apreciable sobre el resultado.
+margen; si se pasa, el excedente acaba en merma, especialmente en las categorías perecederas. En un
+sector de márgenes netos estrechos, una mejora moderada de la precisión de la previsión puede tener
+un efecto apreciable sobre el resultado.
 
 La calidad de un modelo de previsión depende en buena medida del volumen y la variedad de datos
 con los que se entrena. Una tienda aislada dispone de un histórico limitado; un modelo entrenado
@@ -85,7 +83,7 @@ económico, sin la cual no hay criterio para decidir si compensa montar la infra
 
 Este trabajo adopta por tanto un enfoque doble, técnico y de negocio. En el plano técnico compara
 cinco condiciones experimentales —local, centralizado por silo, centralizado global, federado y
-federado con personalización— entre sí y frente a cuatro métodos convencionales de previsión,
+federado con personalización— entre sí y frente a cinco métodos convencionales de previsión,
 sobre un mismo conjunto de datos, una misma partición temporal y un mismo protocolo de evaluación,
 con contraste estadístico de todas las diferencias. En el plano de negocio traduce la mejora
 obtenida a unidades de error evitadas y, a partir de ahí, a un rango de ahorro económico, y compara
@@ -96,15 +94,19 @@ empresas que no comparten datos, los \emph{data clean rooms}.
 
 Las aportaciones principales de este trabajo son cuatro.
 
-En primer lugar, una comparación homogénea y estadísticamente contrastada de trece métodos de
-previsión sobre el mismo problema, que sitúa al aprendizaje federado en un marco realista en vez de
+En primer lugar, una comparación homogénea y estadísticamente contrastada de diez métodos de
+previsión —las cinco condiciones experimentales y cinco métodos de referencia— sobre el mismo
+problema, que sitúa al aprendizaje federado en un marco realista en vez de
 compararlo únicamente contra el escenario centralizado.
 
-En segundo lugar, la identificación y documentación de tres resultados que contradicen la
-intuición de partida del proyecto: que centralizar datos de tiendas heterogéneas empeora el modelo
-en lugar de mejorarlo; que el aprendizaje federado por sí solo rinde peor que el modelo local,
-siendo la personalización posterior la que lo vuelve competitivo; y que un ajuste de
-hiperparámetros que beneficia claramente a una etapa del proceso puede perjudicar a la siguiente.
+En segundo lugar, la identificación y documentación de tres resultados que matizan la intuición de
+partida del proyecto: que el orden entre el modelo local y el centralizado depende de la capacidad
+de la red —con una red pequeña, centralizar datos de tiendas heterogéneas empeora el modelo—; que el
+aprendizaje federado por sí solo rinde peor que el modelo local, siendo la personalización posterior
+la que lo vuelve competitivo; y que un ajuste de hiperparámetros que beneficia claramente a una
+etapa del proceso puede perjudicar a la siguiente. A ellos se suma un resultado negativo que también
+forma parte de la respuesta: en este conjunto de datos, el mejor modelo que cada participante puede
+entrenar solo supera a todas las variantes federadas.
 
 En tercer lugar, un despliegue real del sistema federado sobre tres máquinas independientes en la
 nube, con aislamiento efectivo de los datos de cada silo, que traslada el experimento desde el

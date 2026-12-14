@@ -76,7 +76,7 @@ def cargar_mejor_modelo_D() -> tuple[MLPConEmbeddings, str]:
 
 
 def personalizar_por_tienda(features: pd.DataFrame, modelo_global: MLPConEmbeddings,
-                             lr: float, congelar_base: bool) -> pd.DataFrame:
+                             lr: float, congelar_base: bool, semilla: int = 42) -> pd.DataFrame:
     filas = []
     tiendas = sorted(features["store_nbr"].unique())
     print(f"Personalizando (fine-tuning, lr={lr}, congelar_base={congelar_base}) para "
@@ -96,7 +96,8 @@ def personalizar_por_tienda(features: pd.DataFrame, modelo_global: MLPConEmbeddi
                 val = train
 
         modelo, hist = entrenar(train, val, epochs=50, paciencia=10, lr=lr,
-                                 modelo_inicial=modelo_global, congelar_base=congelar_base)
+                                 modelo_inicial=modelo_global, congelar_base=congelar_base,
+                                 semilla=semilla)
 
         pred = predecir(modelo, eval_)
         fila = eval_[["store_nbr", "family", "week_start", "split"]].copy()

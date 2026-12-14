@@ -144,6 +144,78 @@ https://www.kaggle.com/c/favorita-grocery-sales-forecasting (Recuperado el 11 de
 
 ---
 
+## Métodos, estadística y aprendizaje federado (añadidas en la Sesión 35, revisión pre-defensa)
+
+> Verificadas el 2026-12-12 contra la fuente (editorial, PMLR, NeurIPS, arXiv o Project Euclid).
+> Se añaden porque la memoria usaba estos métodos sin citarlos.
+
+**Kairouz, P., McMahan, H. B., et al. (2021).** Advances and open problems in federated learning.
+*Foundations and Trends in Machine Learning, 14*(1–2), 1–210. https://doi.org/10.1561/2200000083
+
+> Panorama de referencia del campo: escenarios cross-silo / cross-device, heterogeneidad, privacidad.
+
+**Karimireddy, S. P., Kale, S., Mohri, M., Reddi, S., Stich, S., & Suresh, A. T. (2020).** SCAFFOLD:
+Stochastic controlled averaging for federated learning. *Proceedings of the 37th International
+Conference on Machine Learning, PMLR 119*, 5132–5143. https://proceedings.mlr.press/v119/karimireddy20a.html
+
+> Formaliza la deriva de cliente (*client drift*) de FedAvg con datos heterogéneos; apoya la lectura
+> de que más épocas locales degradan el promediado.
+
+**Tan, A. Z., Yu, H., Cui, L., & Yang, Q. (2023).** Towards personalized federated learning. *IEEE
+Transactions on Neural Networks and Learning Systems, 34*(12), 9587–9603.
+https://doi.org/10.1109/TNNLS.2022.3160699
+
+> Revisión de la personalización en FL; marco de la Condición E.
+
+**Beutel, D. J., Topal, T., Mathur, A., Qiu, X., Fernandez-Marques, J., Gao, Y., Sani, L., Li, K. H.,
+Parcollet, T., de Gusmão, P. P. B., & Lane, N. D. (2020).** Flower: A friendly federated learning
+research framework. *arXiv*. https://arxiv.org/abs/2007.14390
+
+> Marco de FL usado en todo el proyecto (simulación y despliegue).
+
+**Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., & Liu, T.-Y. (2017).** LightGBM: A
+highly efficient gradient boosting decision tree. *Advances in Neural Information Processing Systems,
+30*, 3146–3154.
+
+> Método de referencia no federado más fuerte del estudio.
+
+**Guo, C., & Berkhahn, F. (2016).** Entity embeddings of categorical variables. *arXiv*.
+https://arxiv.org/abs/1604.06737
+
+> Embeddings de tienda y familia del MLP.
+
+**Hyndman, R. J., & Koehler, A. B. (2006).** Another look at measures of forecast accuracy.
+*International Journal of Forecasting, 22*(4), 679–688. https://doi.org/10.1016/j.ijforecast.2006.03.001
+
+> Definición del MASE.
+
+**Makridakis, S., Spiliotis, E., & Assimakopoulos, V. (2022).** M5 accuracy competition: Results,
+findings, and conclusions. *International Journal of Forecasting, 38*(4), 1346–1364.
+https://doi.org/10.1016/j.ijforecast.2021.11.013
+
+> RMSSE como métrica oficial y dominio de los árboles potenciados en previsión minorista.
+
+**Wilcoxon, F. (1945).** Individual comparisons by ranking methods. *Biometrics Bulletin, 1*(6), 80–83.
+
+> Test de rangos con signo usado en todos los contrastes.
+
+**Holm, S. (1979).** A simple sequentially rejective multiple test procedure. *Scandinavian Journal of
+Statistics, 6*(2), 65–70.
+
+> Corrección por comparaciones múltiples.
+
+**Hodges, J. L., & Lehmann, E. L. (1963).** Estimates of location based on rank tests. *The Annals of
+Mathematical Statistics, 34*(2), 598–611. https://doi.org/10.1214/aoms/1177704172
+
+> Estimador del tamaño del efecto asociado al test de Wilcoxon (corrección de la Sesión 35).
+
+**Kerby, D. S. (2014).** The simple difference formula: An approach to teaching nonparametric
+correlation. *Comprehensive Psychology, 3*, Artículo 1. https://doi.org/10.2466/11.IT.3.1
+
+> Correlación rank-biserial para datos pareados.
+
+---
+
 ## Plantilla para nuevas entradas
 
 ```markdown

@@ -18,7 +18,17 @@ variante tuneada de D (Sesión 28) se reporta aparte en la memoria.
 
 Salidas: reports/por_serie_<metodo>_test.csv (uno por método) y reports/significancia_wilcoxon.csv
 
-Ejecutar: PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/22_significancia.py
+CORRECCIÓN (Sesión 35): la columna `mejor` se decidía comparando las dos medianas marginales, no
+con la dirección del test pareado. En E frente a la media móvil ambas cosas discrepan (la mediana de
+E es menor, pero la media móvil gana en 853 de 1.655 series y el Wilcoxon es significativo a SU
+favor). Ahora `mejor` sale del estimador de Hodges-Lehmann de las diferencias pareadas, y se
+añaden el IC 95 % de ese estimador, la correlación rank-biserial y el recuento de series ganadas.
+También se añaden los controles de `25_controles_revision.py` (C+P, arquitectura ajustada,
+LightGBM por silo) cuando sus métricas por serie existen.
+
+Ejecutar:
+    PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/22_significancia.py            # recalcula todo
+    PYTHONIOENCODING=utf-8 ./.venv/Scripts/python.exe src/22_significancia.py --desde-csv # solo contrastes
 """
 import importlib
 import json
@@ -163,6 +173,21 @@ def calcular_por_serie(features: pd.DataFrame) -> dict[str, pd.DataFrame]:
 # los dos siguientes sostienen el hallazgo de que centralizar empeora; los dos últimos sitúan al
 # federado frente a los mejores métodos no federados (están a muy poca distancia en mediana y
 # conviene saber si esa distancia es señal o ruido).
+CONTRASTES_CONTROLES = [
+    # Sesión 35: controles de la revisión pre-defensa (solo si existe su CSV por serie)
+    ("condicion_CP", "condicion_E", "C+P (Centralizado + personalizacion) vs E"),
+    ("condicion_C", "condicion_CP", "C (Centralizado global) vs C+P"),
+    ("condicion_A_ajustada", "condicion_E", "A ajustada vs E"),
+    ("condicion_C_ajustada", "condicion_E", "C ajustada vs E"),
+    ("condicion_A_ajustada", "condicion_C_ajustada", "A ajustada vs C ajustada"),
+    ("condicion_A", "condicion_B_ajustada", "A vs B ajustada (mejor config. en validacion)"),
+    ("condicion_A", "condicion_C_ajustada", "A vs C ajustada (mejor config. en validacion)"),
+    ("condicion_B_ajustada", "condicion_C_ajustada", "B ajustada vs C ajustada"),
+    ("lightgbm_silo", "condicion_E", "LightGBM por silo vs E"),
+    ("lightgbm_silo", "lightgbm", "LightGBM por silo vs LightGBM global"),
+    ("media_movil", "lightgbm_silo", "Media movil vs LightGBM por silo"),
+]
+
 CONTRASTES = [
     ("condicion_A", "condicion_D", "A (Local) vs D (Federado)"),
     ("condicion_A", "condicion_E", "A (Local) vs E (Federado + personalizacion)"),
@@ -175,30 +200,49 @@ CONTRASTES = [
 ]
 
 
-def main() -> None:
-    features = pd.read_parquet(PROCESSED / "dataset_features.parquet")
-    REPORTS.mkdir(parents=True, exist_ok=True)
+def _cargar_desde_csv() -> dict[str, pd.DataFrame]:
+    """Carga las métricas por serie ya guardadas, sin reentrenar nada."""
+    slugs = {s for a, b, _ in CONTRASTES + CONTRASTES_CONTROLES for s in (a, b)}
+    return {s: pd.read_csv(REPORTS / f"por_serie_{s}_test.csv") for s in sorted(slugs)
+            if (REPORTS / f"por_serie_{s}_test.csv").exists()}
 
-    metodos = calcular_por_serie(features)
+
+def main() -> None:
+    REPORTS.mkdir(parents=True, exist_ok=True)
+    if "--desde-csv" in sys.argv:
+        metodos = _cargar_desde_csv()
+    else:
+        features = pd.read_parquet(PROCESSED / "dataset_features.parquet")
+        metodos = calcular_por_serie(features)
+        for slug, df in metodos.items():
+            df.to_csv(REPORTS / f"por_serie_{slug}_test.csv", index=False)
+        metodos.update({k: v for k, v in _cargar_desde_csv().items() if k not in metodos})
 
     print("\n" + "=" * 78)
     print("Medianas de WMAPE por metodo (test) -- deben coincidir con lo ya documentado")
     print("=" * 78)
     for slug, df in metodos.items():
-        df.to_csv(REPORTS / f"por_serie_{slug}_test.csv", index=False)
         r = resumen(df)
-        print(f"  {slug:<14} n={len(df):>5}  WMAPE mediana={r['wmape_mediana']:.4f}")
+        print(f"  {slug:<22} n={len(df):>5}  WMAPE mediana={r['wmape_mediana']:.4f}")
 
     print("\n" + "=" * 78)
     print("Contraste de Wilcoxon pareado por serie (WMAPE, test)")
     print("=" * 78)
     filas = []
-    for slug_a, slug_b, etiqueta in CONTRASTES:
+    contrastes = CONTRASTES + [c for c in CONTRASTES_CONTROLES
+                               if c[0] in metodos and c[1] in metodos]
+    for slug_a, slug_b, etiqueta in contrastes:
         res = comparar_condiciones(metodos[slug_a], metodos[slug_b], metrica="wmape")
-        mejor = slug_a if res.mediana_a < res.mediana_b else slug_b
+        # Dirección del efecto desde las diferencias pareadas (Hodges-Lehmann), NO desde las
+        # medianas marginales (error corregido en la Sesión 35).
+        mejor = {"a": slug_a, "b": slug_b}.get(res.mejor, "empate")
         filas.append({
             "contraste": etiqueta, "metodo_a": slug_a, "metodo_b": slug_b,
+            "familia": "principal" if (slug_a, slug_b, etiqueta) in CONTRASTES else "control",
             "n_series": res.n_series, "mediana_a": res.mediana_a, "mediana_b": res.mediana_b,
+            "n_gana_a": res.n_gana_a, "n_gana_b": res.n_gana_b,
+            "hl_a_menos_b": res.hodges_lehmann, "hl_ic95_inf": res.ic95_hl[0],
+            "hl_ic95_sup": res.ic95_hl[1], "r_rank_biserial": res.r_rank_biserial,
             "estadistico": res.estadistico, "p_valor": res.p_valor,
             "significativo_05": res.significativo_05, "mejor": mejor,
         })
@@ -207,19 +251,22 @@ def main() -> None:
 
     df_sig = pd.DataFrame(filas)
 
-    # Corrección por comparaciones múltiples: se ejecutan 8 contrastes sobre los mismos datos, así
-    # que el p-valor crudo sobreestima la significación. Holm-Bonferroni es el ajuste estándar y
-    # menos conservador que Bonferroni simple.
+    # Corrección por comparaciones múltiples: Holm-Bonferroni sobre la familia de contrastes. Los
+    # 8 principales se corrigen entre sí (como en la Sesión 31, para que sus p ajustados no cambien
+    # al añadir controles); los controles de la Sesión 35 forman su propia familia.
     from statsmodels.stats.multitest import multipletests
-    rechaza, p_holm, _, _ = multipletests(df_sig["p_valor"].values, alpha=0.05, method="holm")
-    df_sig["p_valor_holm"] = p_holm
-    df_sig["significativo_05_holm"] = rechaza
+    df_sig["p_valor_holm"] = np.nan
+    df_sig["significativo_05_holm"] = False
+    for fam, grupo in df_sig.groupby("familia"):
+        rechaza, p_holm, _, _ = multipletests(grupo["p_valor"].values, alpha=0.05, method="holm")
+        df_sig.loc[grupo.index, "p_valor_holm"] = p_holm
+        df_sig.loc[grupo.index, "significativo_05_holm"] = rechaza
 
     out = REPORTS / "significancia_wilcoxon.csv"
     df_sig.to_csv(out, index=False)
     print(f"\nGuardado: {out}")
-    print(df_sig[["contraste", "n_series", "mediana_a", "mediana_b", "p_valor",
-                  "p_valor_holm", "significativo_05_holm"]].to_string(index=False))
+    print(df_sig[["contraste", "n_series", "n_gana_a", "n_gana_b", "hl_a_menos_b",
+                  "r_rank_biserial", "p_valor_holm", "mejor"]].to_string(index=False))
 
 
 if __name__ == "__main__":

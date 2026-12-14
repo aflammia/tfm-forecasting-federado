@@ -26,8 +26,10 @@ from modelo_mlp import ArquitecturaMLP, entrenar, predecir
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def entrenar_locales(features: pd.DataFrame, arq: ArquitecturaMLP, lr: float) -> pd.DataFrame:
-    """Entrena un MLP independiente por tienda y devuelve las predicciones de val+test."""
+def entrenar_locales(features: pd.DataFrame, arq: ArquitecturaMLP, lr: float,
+                     semilla: int = 42) -> pd.DataFrame:
+    """Entrena un MLP independiente por tienda y devuelve las predicciones de val+test.
+    `semilla` (Sesión 35) permite repetir la condición con otras semillas; 42 es la titular."""
     filas = []
     tiendas = sorted(features["store_nbr"].unique())
     print(f"Entrenando MLP local para {len(tiendas)} tiendas...")
@@ -40,7 +42,7 @@ def entrenar_locales(features: pd.DataFrame, arq: ArquitecturaMLP, lr: float) ->
             continue
 
         if len(val) >= 10:
-            modelo, hist = entrenar(train, val, arq=arq, lr=lr)
+            modelo, hist = entrenar(train, val, arq=arq, lr=lr, semilla=semilla)
         else:
             # sin val propio (p.ej. tienda 52, apertura tardía -- Sesión 16): se reserva una
             # porción final de train como val interno solo para decidir el early stopping.
@@ -48,7 +50,7 @@ def entrenar_locales(features: pd.DataFrame, arq: ArquitecturaMLP, lr: float) ->
             train_int, val_int = train.iloc[:corte], train.iloc[corte:]
             if len(val_int) < 5:
                 val_int = train_int
-            modelo, hist = entrenar(train_int, val_int, arq=arq, lr=lr)
+            modelo, hist = entrenar(train_int, val_int, arq=arq, lr=lr, semilla=semilla)
 
         pred = predecir(modelo, eval_)
         fila = eval_[["store_nbr", "family", "week_start", "split"]].copy()

@@ -22,8 +22,10 @@ Holt-Winters añaden tendencia y estacionalidad de forma explícita, y durante d
 el estándar operativo del sector.
 
 La irrupción de los métodos de aprendizaje automático, y en particular de los árboles potenciados
-por gradiente, ha desplazado parcialmente ese estándar en las competiciones de previsión. Sin
-embargo, la evidencia más reciente matiza el entusiasmo: \textcite{petropoulos2024} muestran que en
+por gradiente, ha desplazado parcialmente ese estándar en las competiciones de previsión. La
+competición M5, sobre las ventas por producto y tienda de una gran cadena estadounidense, es el
+ejemplo más citado: la mayoría de las soluciones ganadoras se basaron en LightGBM entrenado de forma
+global sobre muchas series a la vez \parencite{makridakis2022m5}. Sin embargo, la evidencia más reciente matiza el entusiasmo: \textcite{petropoulos2024} muestran que en
 previsión minorista los métodos sencillos y de bajo coste computacional resultan sorprendentemente
 competitivos frente a alternativas mucho más complejas, y advierten de que la ganancia marginal de
 la sofisticación es menor de lo que se suele suponer. Esta observación es directamente pertinente
@@ -41,7 +43,8 @@ participantes; cada uno entrena unas pocas épocas con sus datos locales; el ser
 parámetros resultantes y los promedia ponderando por el número de muestras de cada participante. El
 proceso se repite hasta convergencia. El dato crudo no abandona en ningún momento al participante.
 
-La literatura distingue dos escenarios según la naturaleza de los participantes. En el federado
+La literatura distingue dos escenarios según la naturaleza de los participantes
+\parencite{kairouz2021}. En el federado
 \emph{cross-device} los participantes son muchos dispositivos con pocos datos cada uno y
 disponibilidad intermitente. En el federado \emph{cross-silo}, que es el que corresponde a este
 trabajo, los participantes son pocas organizaciones con volúmenes grandes de datos y disponibilidad
@@ -54,13 +57,20 @@ independientes e idénticamente distribuidos. Cuando no lo son —el caso habitu
 modelos locales divergen entre rondas y el promediado puede degradar el resultado.
 \textcite{li2020fedprox} proponen FedProx para atenuar ese efecto: añaden a la función de pérdida
 local un término proximal que penaliza el alejamiento respecto de los parámetros globales, limitando
-la divergencia sin renunciar al entrenamiento local.
+la divergencia sin renunciar al entrenamiento local. \textcite{karimireddy2020} formalizan el mismo
+fenómeno como deriva de cliente (\emph{client drift}): cuantos más pasos locales da cada
+participante entre sincronizaciones, más se aleja de la solución común, y proponen corregirlo con
+variables de control.
 
 Una segunda línea de respuesta a la heterogeneidad consiste en abandonar la idea de un modelo único
 para todos. \textcite{arivazhagan2019} proponen FedPer, que separa el modelo en una base compartida,
 entrenada de forma federada, y unas capas de personalización que cada participante entrena solo con
 sus datos y no comparte. La intuición es que la estructura común se aprende mejor entre todos,
-mientras que las particularidades de cada participante se capturan localmente.
+mientras que las particularidades de cada participante se capturan localmente. La revisión de
+\textcite{tan2023pfl} ordena las distintas técnicas de personalización —ajuste fino local, capas
+privadas, agrupación de participantes, metaaprendizaje— y las sitúa como la respuesta principal del
+campo a los datos heterogéneos. La condición E de este trabajo corresponde a la más sencilla de
+ellas: un ajuste fino local tras el entrenamiento federado.
 
 \subsection{Aplicación a la previsión en distribución}
 

@@ -63,3 +63,12 @@ presentacion/*.aux
 presentacion/*.log
 presentacion/*.out
 presentacion/*.synctex.gz
+
+# Presentación: dependencias de Node y salidas de render
+presentacion/defensa/node_modules/
+presentacion/defensa/render/
+logs/
+# Datos y dependencias declaradas del deck (no son secretos)
+!presentacion/defensa/datos.json
+!presentacion/defensa/package.json
+!presentacion/defensa/package-lock.json
