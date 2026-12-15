@@ -65,12 +65,6 @@ memoria/*.run.xml
 memoria/*.synctex.gz
 memoria/*.toc
 
-# LaTeX de la presentacion (el PDF si se versiona)
-presentacion/*.aux
-presentacion/*.log
-presentacion/*.out
-presentacion/*.synctex.gz
-
 # Presentación: dependencias de Node y salidas de render
 presentacion/defensa/node_modules/
 presentacion/defensa/render/

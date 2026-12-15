@@ -2821,6 +2821,9 @@ ningún resultado experimental.
    `node construir.js` y el PDF con LibreOffice (Calibri → Carlito, métricamente compatible; se
    comparó visualmente con el PDF anterior exportado desde PowerPoint).
 5. **README** reescrito con los resultados vigentes.
+6. **Presentación resumen antigua eliminada.** `presentacion/presentacion.tex`, su PDF y su
+   `compilar.sh` (15 diapositivas de la Sesión 34) se retiran: contenían cifras y una denominación
+   ya superadas y la presentación vigente es `presentacion/defensa/`.
 
 ### Resultados
 `ruff check .` limpio; `pytest tests/` sin datos: 54 pasan, 4 se omiten, 0 fallan. La memoria
