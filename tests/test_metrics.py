@@ -140,7 +140,7 @@ def test_porcentaje_brecha_recuperada_federado_iguala_centralizado_es_cien():
 
 
 def test_wilcoxon_direccion_sale_de_las_diferencias_pareadas_no_de_las_medianas():
-    """Regresión del error de la Sesión 31 (corregido en la Sesión 35): la mediana marginal de A
+    """Regresión del error de la Sesión 31 (corregido en la Sesión 36): la mediana marginal de A
     puede ser menor que la de B aunque B gane en la mayoría de series y con más margen. La
     dirección del contraste debe salir de las diferencias pareadas (Hodges-Lehmann)."""
     # A gana por poco (0,10) en 5 series; B gana por mucho (0,21-0,27) en 4. Aun así la mediana

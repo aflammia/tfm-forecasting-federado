@@ -18,7 +18,7 @@ variante tuneada de D (Sesión 28) se reporta aparte en la memoria.
 
 Salidas: reports/por_serie_<metodo>_test.csv (uno por método) y reports/significancia_wilcoxon.csv
 
-CORRECCIÓN (Sesión 35): la columna `mejor` se decidía comparando las dos medianas marginales, no
+CORRECCIÓN (Sesión 36): la columna `mejor` se decidía comparando las dos medianas marginales, no
 con la dirección del test pareado. En E frente a la media móvil ambas cosas discrepan (la mediana de
 E es menor, pero la media móvil gana en 853 de 1.655 series y el Wilcoxon es significativo a SU
 favor). Ahora `mejor` sale del estimador de Hodges-Lehmann de las diferencias pareadas, y se
@@ -174,7 +174,7 @@ def calcular_por_serie(features: pd.DataFrame) -> dict[str, pd.DataFrame]:
 # federado frente a los mejores métodos no federados (están a muy poca distancia en mediana y
 # conviene saber si esa distancia es señal o ruido).
 CONTRASTES_CONTROLES = [
-    # Sesión 35: controles de la revisión pre-defensa (solo si existe su CSV por serie)
+    # Sesión 36: controles experimentales (solo si existe su CSV por serie)
     ("condicion_CP", "condicion_E", "C+P (Centralizado + personalizacion) vs E"),
     ("condicion_C", "condicion_CP", "C (Centralizado global) vs C+P"),
     ("condicion_A_ajustada", "condicion_E", "A ajustada vs E"),
@@ -234,7 +234,7 @@ def main() -> None:
     for slug_a, slug_b, etiqueta in contrastes:
         res = comparar_condiciones(metodos[slug_a], metodos[slug_b], metrica="wmape")
         # Dirección del efecto desde las diferencias pareadas (Hodges-Lehmann), NO desde las
-        # medianas marginales (error corregido en la Sesión 35).
+        # medianas marginales (error corregido en la Sesión 36).
         mejor = {"a": slug_a, "b": slug_b}.get(res.mejor, "empate")
         filas.append({
             "contraste": etiqueta, "metodo_a": slug_a, "metodo_b": slug_b,
@@ -253,7 +253,7 @@ def main() -> None:
 
     # Corrección por comparaciones múltiples: Holm-Bonferroni sobre la familia de contrastes. Los
     # 8 principales se corrigen entre sí (como en la Sesión 31, para que sus p ajustados no cambien
-    # al añadir controles); los controles de la Sesión 35 forman su propia familia.
+    # al añadir controles); los controles de la Sesión 36 forman su propia familia.
     from statsmodels.stats.multitest import multipletests
     df_sig["p_valor_holm"] = np.nan
     df_sig["significativo_05_holm"] = False

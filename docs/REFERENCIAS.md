@@ -144,7 +144,7 @@ https://www.kaggle.com/c/favorita-grocery-sales-forecasting (Recuperado el 11 de
 
 ---
 
-## Métodos, estadística y aprendizaje federado (añadidas en la Sesión 35, revisión pre-defensa)
+## Métodos, estadística y aprendizaje federado (añadidas en las Sesiones 35-36)
 
 > Verificadas el 2026-12-12 contra la fuente (editorial, PMLR, NeurIPS, arXiv o Project Euclid).
 > Se añaden porque la memoria usaba estos métodos sin citarlos.

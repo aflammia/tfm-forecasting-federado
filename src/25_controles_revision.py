@@ -1,7 +1,7 @@
 """
-25_controles_revision.py — Sesión 35: controles experimentales que faltaban (revisión pre-defensa).
+25_controles_revision.py — Sesión 36: controles experimentales que faltaban.
 
-La revisión crítica de `docs/REVISION_PRE_DEFENSA.md` identificó cuatro controles baratos sin los
+La revisión crítica de la Sesión 35 identificó cuatro controles baratos sin los
 que algunas conclusiones de la memoria no quedaban aisladas. Este script los ejecuta todos con el
 MISMO protocolo que las condiciones titulares (mismas features, mismo split, misma evaluación por
 serie en test) y deja sus métricas por serie en `reports/` para que `22_significancia.py --desde-csv`

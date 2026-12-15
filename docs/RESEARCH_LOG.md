@@ -2577,10 +2577,9 @@ bash compilar.sh
 
 ---
 
-## Sesión 35 — Corrección "trece → diez métodos" y revisión crítica pre-defensa
+## Sesión 35 — Corrección "trece → diez métodos" y revisión crítica del trabajo
 
 **Fecha:** 2026-12-12
-**Documento nuevo:** `docs/REVISION_PRE_DEFENSA.md`
 **Objetivo:** corregir un error de recuento en la memoria y hacer una revisión crítica completa
 (metodología, aprendizaje federado, estadística, forma) antes de la defensa del 15 de enero de 2027.
 
@@ -2606,9 +2605,9 @@ dirección del test pareado. Recalculado sobre las 1.655 series comunes
 **La media móvil es ligera pero significativamente mejor que E**, al contrario de lo que afirman el
 resumen, el cap. 5, el cap. 9 (RQ2) y la presentación. Los otros siete contrastes tienen la dirección
 correcta. Esta entrada **no** corrige la Sesión 31 (inmutable): la corrige; el arreglo del script y
-del texto queda como tarea A1/A3 en `docs/REVISION_PRE_DEFENSA.md`.
+del texto se hacen en la Sesión 36.
 
-### Otros hallazgos (detalle en el documento de revisión)
+### Otros hallazgos
 - RQ3: en volumen, la media móvil (local, sin colaboración) reduce el error frente a A un 18,4 %,
   más que E (16,5 %). El contrafactual "lo que un operador hace solo" no puede ser solo A.
 - Falta el control "centralizado + personalización" (C+P); A, B y C nunca se evaluaron con la
@@ -2621,12 +2620,21 @@ del texto queda como tarea A1/A3 en `docs/REVISION_PRE_DEFENSA.md`.
   en el modelo monetario; la figura de convergencia no es la de la D titular.
 
 ### Decisión tomada
-El autor pidió solo tomar nota. Todas las demás correcciones, experimentos y la presentación
-PowerPoint de defensa quedan planificados en `docs/REVISION_PRE_DEFENSA.md` (§6 y §7) para una
-sesión posterior.
+En esta sesión solo se registran los hallazgos. Las correcciones, los experimentos de control y la
+presentación de defensa se ejecutan en la Sesión 36.
 
 ### Reproducibilidad
-Ver el Anexo A de `docs/REVISION_PRE_DEFENSA.md`.
+```python
+import pandas as pd
+from scipy import stats
+l = lambda n: pd.read_csv(f'reports/por_serie_{n}_test.csv')
+x = l('condicion_E').merge(l('media_movil'), on=['store_nbr','family'], suffixes=('_e','_m')).dropna(subset=['wmape_e','wmape_m'])
+stats.wilcoxon(x.wmape_e, x.wmape_m, alternative='greater')   # p = 0.0004  (MM mejor)
+stats.wilcoxon(x.wmape_e, x.wmape_m, alternative='less')      # p = 0.9996
+(x.wmape_e - x.wmape_m).median()                               # +0.0011
+# Ponderado por volumen (ventas_test de reports/valor_negocio_por_serie.csv):
+# sum(wmape*ventas)/sum(ventas) -> A 0.1064 · D 0.1099 · E 0.0888 · MM 0.0868 · LightGBM 0.0742
+```
 
 ---
 
@@ -2635,12 +2643,12 @@ Ver el Anexo A de `docs/REVISION_PRE_DEFENSA.md`.
 **Fecha:** 2026-12-12
 **Scripts:** `src/metrics.py`, `src/22_significancia.py` (modificados), `src/25_controles_revision.py`
 (nuevo), `src/24_figuras_memoria.py` (modificado), `presentacion/defensa/` (nuevo)
-**Objetivo:** ejecutar las correcciones y los experimentos de control planificados en
-`docs/REVISION_PRE_DEFENSA.md` (Sesión 35) y rehacer la presentación de defensa.
+**Objetivo:** ejecutar las correcciones y los experimentos de control identificados en la
+Sesión 35 y rehacer la presentación de defensa.
 
 ### Método
 
-1. **Dirección del efecto en el contraste (corrige la Sesión 31, hallazgo C1).** `comparar_condiciones`
+1. **Dirección del efecto en el contraste (corrige la Sesión 31; hallazgo de la Sesión 35).** `comparar_condiciones`
    decidía el ganador comparando las dos medianas marginales. Ahora calcula, sobre las diferencias
    pareadas d = a − b: el estimador de Hodges-Lehmann (mediana de las medias de Walsh) con IC 95 %
    por aproximación normal (Hodges y Lehmann, 1963), la correlación rank-biserial pareada
@@ -2720,7 +2728,7 @@ Media ± desv.: A 0,1476 ± 0,0039; E 0,1393 ± 0,0016. Ahorro central según la
   colaborar es pequeño.
 - **A vs E no es robusto serie a serie** (significativo en 2 de 5 semillas), pero la mediana y el
   volumen favorecen a E en las cinco.
-- **Corrección adicional (Duan):** la memoria y la guía decían que el factor se estimó con "unos
+- **Corrección adicional (Duan):** la memoria decía que el factor se estimó con "unos
   cientos de filas" por tienda; son unas 5.500 (`dataset_features.parquet`, train por tienda,
   mediana 5.940). El diagnóstico se reescribe: la media de exp(residuo) la domina la cola de residuos
   positivos y el estimador supone varianza constante; un factor global no lo resolvería (mediana por
@@ -2734,7 +2742,6 @@ Media ± desv.: A 0,1476 ± 0,0039; E 0,1393 ± 0,0016. Ahorro central según la
   (tablas 5.1-5.2 con LightGBM por silo y tamaños de efecto, nueva §5.5 de controles con tablas 5.3 y
   de semillas, figura `resultados_configuracion_por_condicion.png`), cap. 6, cap. 7 y cap. 9. Avisos
   de LaTeX `headheight` y `csquotes` corregidos. Recompila sin referencias rotas (69 pp.).
-- Guía de estudio (`guia_defensa/`, fuera de git) actualizada con la nueva narrativa.
 - Presentación nueva en `presentacion/defensa/` (pptxgenjs): 18 diapositivas + 8 de respaldo, sin
   comentarios meta en las diapositivas, guion en las notas del orador, cifras leídas de
   `datos.json`.

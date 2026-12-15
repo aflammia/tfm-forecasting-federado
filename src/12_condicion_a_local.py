@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def entrenar_locales(features: pd.DataFrame, arq: ArquitecturaMLP, lr: float,
                      semilla: int = 42) -> pd.DataFrame:
     """Entrena un MLP independiente por tienda y devuelve las predicciones de val+test.
-    `semilla` (Sesión 35) permite repetir la condición con otras semillas; 42 es la titular."""
+    `semilla` (Sesión 36) permite repetir la condición con otras semillas; 42 es la titular."""
     filas = []
     tiendas = sorted(features["store_nbr"].unique())
     print(f"Entrenando MLP local para {len(tiendas)} tiendas...")

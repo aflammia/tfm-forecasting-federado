@@ -104,7 +104,7 @@ def resumen(metricas_serie: pd.DataFrame, cols: tuple[str, ...] = ("wmape", "mas
 class ResultadoWilcoxon:
     """Resultado de un contraste pareado A frente a B sobre una métrica de error (menor = mejor).
 
-    CORRECCIÓN (Sesión 35): la dirección del efecto se decide con las DIFERENCIAS PAREADAS
+    CORRECCIÓN (Sesión 36): la dirección del efecto se decide con las DIFERENCIAS PAREADAS
     (estimador de Hodges-Lehmann de a - b), no comparando las dos medianas marginales. Ambas
     cosas no tienen por qué coincidir: en E frente a la media móvil la mediana de E era menor, pero
     la media móvil ganaba en más series y con más margen (Wilcoxon a favor de la media móvil).
@@ -116,7 +116,7 @@ class ResultadoWilcoxon:
     estadistico: float
     p_valor: float
     significativo_05: bool
-    # Campos añadidos en la Sesión 35 (con valor por defecto para no romper usos anteriores)
+    # Campos añadidos en la Sesión 36 (con valor por defecto para no romper usos anteriores)
     n_gana_a: int = 0                  # series en que A tiene menos error que B
     n_gana_b: int = 0                  # series en que B tiene menos error que A
     hodges_lehmann: float = float("nan")  # pseudo-mediana de (a - b); > 0 => B mejor
