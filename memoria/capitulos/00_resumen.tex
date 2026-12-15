@@ -17,7 +17,7 @@ El modelo federado, por sí solo, es peor que el modelo local; es la personaliza
 tienda la que lo hace competitivo, y lo hace mucho mejor que el mismo ajuste aplicado al modelo
 centralizado. La comparación con el modelo centralizado depende de la capacidad de la red: con una
 red pequeña, centralizar los datos empeora la previsión; con la arquitectura ajustada, el
-centralizado pasa a ser la mejor condición (WMAPE de 0,1373) y el federado con personalización queda
+centralizado pasa a ser la mejor condición en el periodo de prueba (WMAPE de 0,1373) y el federado con personalización queda
 prácticamente a su altura (0,1379), por delante del modelo local (0,1476). La ventaja sobre el local
 es, no obstante, pequeña en la serie típica y no estable entre semillas. Frente a los métodos no
 federados el balance es desfavorable: una media móvil de cuatro semanas es ligeramente mejor, y un
@@ -29,7 +29,7 @@ aislamiento efectivo de los datos de entrenamiento de cada silo, verificando que
 observado en simulación se mantiene sobre infraestructura distribuida.
 
 En el plano económico, frente a que cada tienda entrene su propia red, la colaboración federada
-reduce un 16,50\,\% el error de previsión ponderado por volumen, lo que se traduce en un ahorro anual
+reduce un 16,5\,\% el error de previsión ponderado por volumen, lo que se traduce en un ahorro anual
 estimado de entre 0,5 y 3,9 millones de euros para la red analizada. El beneficio se concentra en
 las series de mayor volumen, y desaparece si la comparación se hace con la mejor alternativa que no
 requiere colaborar. Se argumenta finalmente que, para la tarea concreta de entrenar un modelo
@@ -58,7 +58,7 @@ The federated model on its own is worse than the local one; it is the subsequent
 personalisation that makes it competitive, and it does so far better than the same fine-tuning
 applied to the centralised model. The comparison with centralisation depends on network capacity:
 with a small network, pooling the data degrades accuracy; with the tuned architecture, the
-centralised model becomes the best condition (WMAPE 0.1373) and the personalised federated model is
+centralised model becomes the best condition on the test period (WMAPE 0.1373) and the personalised federated model is
 practically level with it (0.1379), ahead of the local model (0.1476). The advantage over the local
 model is, however, small for the typical series and not stable across random seeds. Against
 non-federated methods the picture is unfavourable: a four-week moving average is slightly better, and
@@ -70,7 +70,7 @@ isolation of each silo's training data, confirming that the behaviour observed i
 over to distributed infrastructure.
 
 Economically, compared with each store training its own network, federated collaboration reduces
-volume-weighted forecast error by 16.50\,\%, which translates into an estimated annual saving of
+volume-weighted forecast error by 16.5\,\%, which translates into an estimated annual saving of
 between 0.5 and 3.9 million euros for the network studied. The benefit is concentrated in
 high-volume series, and it disappears when the comparison is made against the best alternative that
 requires no collaboration. Finally, it is argued that for the specific task of training a predictive

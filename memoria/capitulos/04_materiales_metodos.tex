@@ -41,8 +41,8 @@ de la variable elegida.
 
 Conviene precisar la naturaleza de esta heterogeneidad, porque condiciona la interpretación de los
 resultados. La mezcla de categorías es bastante homogénea entre formatos; lo que difiere de forma
-sustancial es la \emph{escala} de venta, con factores de dos a tres veces entre silos, y la
-\emph{intensidad promocional}. La \cref{fig:composicion_silos} muestra esa composición.
+sustancial es la \emph{escala} de venta —la venta media por tienda del silo Grande es 2,1 veces la
+del Mediano y 3,3 veces la del Pequeño— y la \emph{intensidad promocional}. La \cref{fig:composicion_silos} muestra esa composición.
 
 \begin{figure}[H]
   \centering
@@ -159,10 +159,14 @@ extrapolaciones de millones de unidades. Ambas correcciones favorecen al ETS, no
 
 \section{Modelo de previsión}
 
-Todas las condiciones experimentales comparten la misma arquitectura, de modo que las diferencias
-observadas sean atribuibles a la forma de entrenamiento y no al modelo. Se trata de un perceptrón
-multicapa con \emph{embeddings} de entidad \parencite{guo2016embeddings}, representado en la
-\cref{fig:arquitectura_mlp}.
+Todas las condiciones experimentales comparten la misma familia de modelo, de modo que las
+diferencias observadas sean atribuibles a la forma de entrenamiento y no al modelo. Se trata de un
+perceptrón multicapa con \emph{embeddings} de entidad \parencite{guo2016embeddings}, representado
+en la \cref{fig:arquitectura_mlp}. Las cinco condiciones se evalúan con esta arquitectura, que se
+denomina \emph{original} en el resto del documento. Como se detalla en el \cref{cap:resultados},
+una búsqueda posterior encontró una arquitectura más ancha, la \emph{ajustada}, y todas las
+condiciones se evaluaron también con ella; la comparación final toma, para cada condición, la
+arquitectura que mejor resultado da en validación.
 
 \begin{figure}[H]
   \centering
@@ -191,7 +195,8 @@ multicapa con \emph{embeddings} de entidad \parencite{guo2016embeddings}, repres
     \node[below=0.15cm of out,font=\scriptsize,text=black!60] {log(venta)};
   \end{tikzpicture}
   \caption[Arquitectura del modelo]{Arquitectura del perceptrón multicapa con \emph{embeddings} de
-  entidad, común a las cinco condiciones experimentales: 4.985 parámetros en total.}
+  entidad en su versión original, común a las cinco condiciones experimentales: 4.985 parámetros en
+  total. La versión ajustada tiene capas de 128 y 64 neuronas.}
   \label{fig:arquitectura_mlp}
 \end{figure}
 
@@ -212,8 +217,10 @@ condición.
 \begin{table}[H]
   \centering
   \caption[Configuración de entrenamiento]{Configuración de entrenamiento de las condiciones
-  experimentales y del LightGBM de referencia. Todas las redes usan la arquitectura de la
-  \cref{fig:arquitectura_mlp}, pérdida de Huber, Adam, lotes de 256 filas y semilla 42.}
+  experimentales y del LightGBM de referencia. Todas las redes usan pérdida de Huber, Adam, lotes de
+  256 filas y semilla 42; salvo indicación, con la arquitectura original de la
+  \cref{fig:arquitectura_mlp} (\emph{embeddings} de 8 dimensiones, capas de 64 y 32 neuronas,
+  \emph{dropout} 0,2).}
   \label{tab:hiperparametros}
   \small
   \begin{tabular}{p{3.2cm}p{10.2cm}}
@@ -228,6 +235,9 @@ condición.
     D (FedProx) & Igual que FedAvg, con término proximal $\mu = 0{,}01$; mejor ronda, la segunda. \\
     E & Ajuste fino por tienda desde los pesos de D: tasa $5\cdot10^{-4}$, hasta 50 épocas, paciencia
       10, todas las capas entrenables. \\
+    Arquitectura ajustada (A, B, C y D) & \emph{Embeddings} de 8 dimensiones, capas de 128 y 64 neuronas,
+      \emph{dropout} 0,1, tasa 0,002. A, B y C con el mismo protocolo de parada temprana; D con FedAvg
+      y una época local por ronda, elegida en validación (\cref{sec:ajuste}). \\
     LightGBM & Pérdida L1, tasa 0,05, 31 hojas, mínimo de 5 observaciones por hoja, regularización L2
       de 2; número de árboles por parada temprana sobre validación (3.691). Hiperparámetros elegidos en
       una búsqueda aleatoria de 25 candidatos evaluados en validación. \\
@@ -293,8 +303,8 @@ identificadores de tienda y familia como variables categóricas. Este último se
 federada de máxima exigencia; no se federa, porque el promediado de parámetros de FedAvg opera
 sobre pesos de redes neuronales y no tiene equivalente directo en un conjunto de árboles.
 
-Tras la revisión previa a la defensa se añadieron cuatro controles que el diseño original no
-incluía, con el mismo protocolo que las condiciones principales:
+En una segunda fase del análisis se añadieron cuatro controles que el diseño inicial no incluía,
+con el mismo protocolo que las condiciones principales:
 \begin{itemize}
   \item \textbf{C+P — Centralizado con personalización.} El modelo C afinado por tienda con el
     procedimiento exacto de E. Sin este control, la comparación entre E y C mezclaba el efecto de
@@ -334,7 +344,7 @@ El tamaño del efecto se mide con el estimador de Hodges-Lehmann de las diferenc
 rank-biserial \parencite{kerby2014}, que va de $-1$ a $1$ y equivale a la proporción de evidencia
 favorable menos la desfavorable. La dirección del efecto se toma de estos estimadores y no de la
 comparación de las dos medianas por separado, que puede dar el signo contrario: es lo que ocurría en
-la comparación entre E y la media móvil en la primera versión de este análisis.
+la comparación entre E y la media móvil en una fase anterior de este análisis.
 
 \section{Infraestructura}
 
@@ -348,6 +358,10 @@ Dado que ese modo no verifica que el esquema funcione sobre infraestructura real
 el sistema se desplegó además sobre tres máquinas virtuales independientes en Microsoft Azure, cada
 una con los datos de un único silo. Los detalles y los resultados de ese despliegue se describen en
 el \cref{cap:resultados}.
+
+El código se desarrolló con el apoyo de un asistente de programación basado en inteligencia
+artificial, Claude Code, empleado como herramienta de implementación bajo la dirección del autor, en
+los términos que recoge la declaración incluida al inicio de esta memoria.
 
 Todo el código, los datos derivados y los resultados intermedios se gestionan en un repositorio con
 control de versiones, con pruebas automatizadas, integración continua y versionado de datos, según

@@ -24,14 +24,17 @@ repositorio Git. La organización es la siguiente:
 
 La reproducibilidad se apoya en varios mecanismos. El flujo de preparación de datos está declarado
 como un grafo de dependencias con DVC, de modo que un único comando regenera el conjunto desde los
-datos crudos; se comprobó que la ejecución reproduce exactamente las cifras documentadas. La
+datos crudos; se comprobó que la ejecución reproduce exactamente las cifras documentadas. Ese flujo
+está configurado para el equipo en el que se desarrolló el trabajo —rutas del intérprete de Windows
+y almacenamiento de datos local—, por lo que en otro entorno es necesario ajustar ambas rutas; los
+guiones numerados de \texttt{src/} pueden ejecutarse igualmente en orden sin DVC. La
 configuración de los experimentos se gestiona con Hydra, lo que permite variar hiperparámetros desde
 la línea de comandos sin editar código. Las semillas aleatorias están fijadas, y como comprobación
 independiente, el recálculo de las siete condiciones y métodos realizado meses después para el
 contraste estadístico reprodujo las siete medianas publicadas con exactitud.
 
 El repositorio incorpora además integración continua que ejecuta el análisis estático de código y la
-batería de pruebas en cada envío de cambios. Las pruebas que dependen de los datos procesados —que
+batería de pruebas en cada envío de cambios a la rama principal. Las pruebas que dependen de los datos procesados —que
 no se versionan por su tamaño— se omiten automáticamente cuando no están disponibles.
 
 \section{Cuaderno de laboratorio}

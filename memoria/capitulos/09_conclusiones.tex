@@ -20,8 +20,9 @@ arquitectura ajustada, el centralizado pasa a ser el mejor (0,1373) y el federad
 personalización queda prácticamente a su altura (0,1379): el centralizado gana en algo más de la
 mitad de las series con un efecto pequeño, y el federado gana ponderando por volumen. Con la mejor
 configuración de cada condición se obtiene así la ordenación de la hipótesis de partida, Local $<$
-Federado $\approx$ Centralizado, con la cautela de que la búsqueda de arquitectura se hizo sobre el
-propio modelo centralizado.
+Federado $\approx$ Centralizado, con dos cautelas: la búsqueda de arquitectura se hizo sobre el
+propio modelo centralizado, y esa ordenación aparece en el periodo de prueba pero no en validación,
+donde el modelo local y el federado con personalización quedan empatados en cabeza.
 
 \subsection*{RQ2 — ¿Supera el federado a los métodos convencionales?}
 
@@ -36,7 +37,7 @@ disponibles, y que el mejor de ellos no necesita colaboración.
 \subsection*{RQ3 — ¿Qué valor económico genera?}
 
 Frente a que cada tienda entrene su propia red, la colaboración federada con personalización reduce
-el error ponderado por volumen un 16,50\,\%, lo que supone evitar 807.857 unidades de error en ocho
+el error ponderado por volumen un 16,5\,\%, lo que supone evitar 807.857 unidades de error en ocho
 semanas. Traducido con parámetros de sector, el ahorro anual estimado para las 53 tiendas analizadas
 se sitúa entre 0,5 y 3,9 millones de euros, con un escenario central en torno a 1,8 millones. La
 cifra depende de la ejecución: con otras semillas, la reducción del error oscila entre el 9 y el 20\,\%, con una media del 16\,\%, y el escenario

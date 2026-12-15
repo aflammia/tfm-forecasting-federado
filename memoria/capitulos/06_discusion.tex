@@ -8,10 +8,10 @@ cuantos más datos se agregan en un único modelo, peor predice. No era un probl
 subentrenamiento, ya que se descartó explícitamente aumentando la paciencia de la parada temprana
 sin obtener mejora alguna.
 
-La explicación que se propuso en la primera versión de este trabajo era la heterogeneidad entre
-tiendas combinada con la poca capacidad de la red. Como se describió en el \cref{cap:materiales},
-los silos difieren sobre todo en escala de venta —con factores de dos a tres— y en intensidad
-promocional. Un modelo único con 4.985 parámetros debe repartir esa capacidad entre comportamientos
+La explicación que se propuso inicialmente era la heterogeneidad entre tiendas combinada con la
+poca capacidad de la red. Como se describió en el \cref{cap:materiales}, los silos difieren sobre
+todo en escala de venta —la venta media por tienda del silo Grande es 2,1 veces la del Mediano y
+3,3 veces la del Pequeño— y en intensidad promocional. Un modelo único con 4.985 parámetros debe repartir esa capacidad entre comportamientos
 que no son intercambiables, y acaba aprendiendo un compromiso que no sirve bien a ninguno. El modelo
 local, en cambio, dedica toda su capacidad a una única tienda.
 
@@ -161,6 +161,12 @@ estimación más estable de las diferencias, y es una mejora natural que este tr
 La repetición con otras semillas (\cref{sec:semillas}) muestra que la variabilidad entre
 ejecuciones es del mismo orden que algunas de las diferencias comparadas, en particular la de A
 frente a E.
+
+Además, la ordenación final de las condiciones no se reproduce en el conjunto de validación, donde
+el modelo local original y E quedan empatados en cabeza, por delante del centralizado ajustado
+(\cref{sec:controles}). Las conclusiones sobre el orden de las condiciones descansan, por tanto, en
+una única ventana de prueba de ocho semanas. Una evaluación con varios orígenes de previsión es
+también la forma de resolver esta discrepancia.
 
 \subsection{Asimetría en el ajuste de hiperparámetros}
 

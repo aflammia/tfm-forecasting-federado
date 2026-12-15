@@ -1,13 +1,13 @@
 % ---------------------------------------------------------------------------
 % portada.tex — réplica de la portada de los TFM de Tecnun.
-% NOTA: si dispones del logotipo oficial (PNG/PDF), guárdalo como
-% figuras/logo_tecnun.png y descomenta la línea \includegraphics de abajo.
+% El logotipo oficial se incluye automáticamente si existe figuras/logo_tecnun.png.
 % ---------------------------------------------------------------------------
 \begin{titlepage}
 \centering
 
-% \includegraphics[width=0.45\textwidth]{logo_tecnun.png}
-% \vspace{0.8em}
+\IfFileExists{figuras/logo_tecnun.png}{%
+  \includegraphics[width=0.45\textwidth]{logo_tecnun.png}\par
+  \vspace{0.8em}}{}
 
 {\large\scshape Tecnun --- Universidad de Navarra}
 

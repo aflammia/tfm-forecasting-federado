@@ -43,6 +43,7 @@
 
 % --- Enlaces y referencias cruzadas ---
 \usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
 \usepackage{cleveref}
 \crefname{figure}{figura}{figuras}
 \Crefname{figure}{Figura}{Figuras}
@@ -54,6 +55,20 @@
 \Crefname{section}{Sección}{Secciones}
 \crefname{equation}{ecuación}{ecuaciones}
 \Crefname{equation}{Ecuación}{Ecuaciones}
+\crefname{subsection}{sección}{secciones}
+\Crefname{subsection}{Sección}{Secciones}
+\crefname{appendix}{anexo}{anexos}
+\Crefname{appendix}{Anexo}{Anexos}
+% Conjunciones en español (por defecto cleveref escribe «and» y «to»; las define al
+% empezar el documento, de ahí el \AtBeginDocument)
+\AtBeginDocument{%
+  \def\crefpairconjunction{ y }%
+  \def\crefmiddleconjunction{, }%
+  \def\creflastconjunction{ y }%
+  \def\crefrangeconjunction{ a }%
+  \def\crefpairgroupconjunction{ y }%
+  \def\crefmiddlegroupconjunction{, }%
+  \def\creflastgroupconjunction{ y }}
 
 % --- Bibliografía en APA 7.ª (coherente con docs/REFERENCIAS.md) ---
 \usepackage{csquotes}

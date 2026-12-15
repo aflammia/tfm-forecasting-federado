@@ -2,9 +2,14 @@
 \label{cap:resultados}
 
 Todos los resultados de este capítulo se refieren al conjunto de prueba —las ocho últimas semanas
-del histórico—, que no interviene en ningún momento del ajuste ni de la selección de modelos. Las
-métricas se agregan por la mediana de las series, y la cobertura indica la proporción de series
-para las que el método produce una previsión.
+del histórico—, reservado para la evaluación final: el ajuste y la selección de configuraciones se
+hacen con el conjunto de validación. Hubo dos excepciones durante el desarrollo, que se declaran
+aquí. La primera, la elección de la variante de D con arquitectura ajustada, se corrige en la
+\cref{sec:ajuste}. La segunda afectó al método de referencia, no a las condiciones experimentales:
+la decisión de sustituir un LightGBM por tienda, que no alcanzaba a la media móvil, por un único
+LightGBM global se tomó a la vista de su resultado en prueba; esa decisión favorece al competidor de
+las condiciones federadas, no a ellas. Las métricas se agregan por la mediana de las series, y la
+cobertura indica la proporción de series para las que el método produce una previsión.
 
 \section{Comparación general}
 
@@ -199,7 +204,7 @@ Cinco conclusiones se derivan del contraste:
     pequeño ($r=0{,}10$), pero su dirección es clara.
 \end{enumerate}
 
-La quinta conclusión corrige la primera versión de este trabajo, que daba a E como
+La quinta conclusión corrige un resultado de una fase anterior del análisis, que daba a E como
 significativamente mejor que la media móvil. El error estaba en el código del análisis, que decidía
 el ganador comparando las dos medianas por separado; en este par, la diferencia de medianas y el
 contraste pareado tienen signos opuestos. Se corrigió calculando la dirección a partir de las
@@ -235,19 +240,18 @@ de 0,002 y \emph{dropout} de 0,1 (\cref{fig:tuning}).
 
 Con la nueva arquitectura se entrenaron cuatro configuraciones de D. Por la mediana de validación,
 las dos mejores quedaron prácticamente empatadas: FedAvg con una época local por ronda (0,1622) y
-FedProx con dos (0,1623). En prueba obtuvieron 0,1429 y 0,1402, respectivamente. La primera versión
-de este análisis eligió FedProx por su resultado en prueba, lo que no es correcto: con el criterio
+FedProx con dos (0,1623). En prueba obtuvieron 0,1429 y 0,1402, respectivamente. En una fase anterior
+del análisis se eligió FedProx por su resultado en prueba, lo que no es correcto: con el criterio
 de validación, la configuración elegida es FedAvg con una época, y la mejora de D por el ajuste es
 del 5,2\,\% (de 0,1507 a 0,1429). Con la tasa de aprendizaje más alta, tres épocas locales por
 ronda degradan gravemente el resultado (0,2786), lo que refuerza la lectura de la
 \cref{fig:convergencia}.
 
-Sin embargo, esa mejora \textbf{no se propagó a la condición E}. Ninguna de las tres variantes de
-personalización probadas sobre el modelo D ajustado —ajuste fino completo, ajuste con tasa de
-aprendizaje reducida y ajuste al estilo de FedPer congelando las capas compartidas— superó al
-resultado original. Las tres partieron de la configuración FedProx, la elegida en la primera versión
-del análisis; ninguna lo hizo, ni en validación (0,1670 la mejor, frente a 0,1571) ni en prueba (0,1446
-frente a 0,1379). Se mantiene por tanto la condición E original. Su cifra de prueba procede de una
+Sin embargo, esa mejora \textbf{no se propagó a la condición E}. Se probaron tres variantes de
+personalización sobre el modelo D ajustado —ajuste fino completo, ajuste con tasa de aprendizaje
+reducida y ajuste al estilo de FedPer congelando las capas compartidas—, todas partiendo de la
+configuración FedProx elegida en aquella fase, y ninguna superó al resultado original, ni en
+validación (0,1670 la mejor, frente a 0,1571) ni en prueba (0,1446 frente a 0,1379). Se mantiene por tanto la condición E original. Su cifra de prueba procede de una
 segunda ejecución del mismo procedimiento; la primera había dado 0,1396. La interpretación de este
 resultado se aborda en el \cref{cap:discusion}.
 
@@ -268,7 +272,8 @@ Holm.
 
 \begin{table}[H]
   \centering
-  \caption[Resultados de los controles]{Resultados de los controles añadidos en la revisión, en el
+  \caption[Resultados de los controles]{Resultados de los controles añadidos en la segunda fase del
+  análisis, en el
   conjunto de prueba y en validación (mediana del WMAPE por serie), junto a la configuración
   original de cada condición. En negrita, la que se elige con el criterio de validación.}
   \label{tab:controles}
@@ -327,11 +332,17 @@ $=7{,}8\cdot10^{-8}$) y a B ajustada ($r=0{,}13$). Frente a E, C ajustada gana e
 efecto pequeño ($r=0{,}15$, $p=1{,}1\cdot10^{-6}$). Ponderando por volumen, en cambio, E es mejor
 (0,0888 frente a 0,0953). B ajustada apenas mejora a A ($r=0{,}06$, $p=0{,}038$).
 
-Dos cautelas limitan esta lectura. La primera es que la búsqueda de arquitectura se hizo sobre un
+Tres cautelas limitan esta lectura. La primera es que la búsqueda de arquitectura se hizo sobre un
 proxy que es precisamente la condición C, de modo que favorece a C; A, que no tuvo una búsqueda
 propia, podría mejorar con una red aún más pequeña. La segunda es que la personalización de E no se
 probó partiendo del D ajustado elegido por validación, sino del FedProx; un E construido sobre él
-podría acortar algo la distancia con C. En todo caso, el resultado cambia la interpretación de la
+podría acortar algo la distancia con C. La tercera es que esta ordenación es la del conjunto de
+prueba. En validación (\cref{tab:controles}), el orden es otro: A original (0,1569) y E (0,1571)
+quedan empatadas en cabeza, por delante de C ajustada (0,1596), B ajustada (0,1617) y D ajustada
+(0,1622). Parte de esa diferencia es esperable, porque A y E deciden la parada temprana de cada
+tienda sobre su propia validación, lo que hace su error de validación optimista; pero significa que
+la ordenación de la hipótesis aparece en una única ventana de prueba de ocho semanas y no debe
+tomarse como definitiva. En todo caso, el resultado cambia la interpretación de la
 escalera de la sección anterior: centralizar perjudicaba porque la red era demasiado pequeña para
 servir a 54 tiendas a la vez, no porque juntar los datos sea perjudicial en sí.
 
@@ -450,7 +461,17 @@ datos contiene exclusivamente el fichero de ese silo. La federación completó t
 FedAvg como una de FedProx, y la pérdida de validación evolucionó desde aproximadamente 4,9 en la
 inicialización aleatoria hasta el entorno de 0,05 hacia la tercera o quinta ronda, la misma
 trayectoria observada en simulación. El modelo global resultante quedó registrado en el registro de
-modelos de Azure ML, con la mejor ronda en la número 7.
+modelos de Azure ML, con la mejor ronda en la número 7 (pérdida de validación 0,0518).
+
+Conviene precisar dos aspectos de esta cifra. El despliegue usa la arquitectura ajustada con FedAvg
+y dos épocas locales por ronda, la configuración cuya trayectoria se verificó antes de provisionar,
+y no la de la condición D principal, cuya mejor ronda es la tercera. Y, como muestra la
+\cref{fig:convergencia}, a partir de la tercera ronda la pérdida oscila en una banda estrecha sin
+mejorar de forma sostenida, de modo que la ronda en que cae el mínimo es poco estable: en la
+simulación de esa misma configuración fue la cuarta, al reproducirla con la aplicación de despliegue
+en una sola máquina fue la quinta, y en Azure la séptima, con mínimos de pérdida muy próximos
+(0,0547, 0,0530 y 0,0518). La diferencia procede del no determinismo del entrenamiento, no de la
+infraestructura.
 
 Este ejercicio no busca mejorar la precisión —el algoritmo es el mismo—, sino demostrar que el
 esquema es implantable sobre infraestructura real con aislamiento efectivo de los datos. Las
