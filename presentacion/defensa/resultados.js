@@ -85,16 +85,18 @@ module.exports = function (ctx) {
       { text: "Federado + personalización ≈ centralizado.", options: { bold: true, breakLine: true } },
       { text: `C gana a E en ${miles(ce.n_gana_a)} de ${miles(ce.n_series)} series, con un efecto pequeño (r = ${coma(Math.abs(ce.r_rank_biserial), 2)}). Ponderando por volumen, gana E.`, options: {} },
     ], { x: 8.9, y: 1.8, w: 3.6, h: 4.5, fontSize: 14 });
-    texto(s, "La búsqueda de arquitectura se hizo sobre la condición C, así que la favorece.",
-      { x: MX, y: 6.05, w: 7.6, h: 0.45, fontSize: 13, color: C.accent6 });
-    notas(s, "Para comprobarlo, en la revisión reentrené A, B y C con la red más ancha que había " +
+    texto(s, "Cautelas: la búsqueda de arquitectura se hizo sobre C, así que la favorece; y en validación A y E empatan en cabeza.",
+      { x: MX, y: 5.95, w: 7.6, h: 0.7, fontSize: 12, color: C.accent6 });
+    notas(s, "Para comprobarlo, en una segunda fase reentrené A, B y C con la red más ancha que había " +
       "encontrado la búsqueda de hiperparámetros, y elegí para cada condición la red que mejor " +
       "funciona en validación. El centralizado pasa de ser el peor al mejor, y el local empeora " +
       "con la red ancha porque tiene pocos datos. El orden resultante es el de la hipótesis de " +
       "partida: local peor, federado con personalización prácticamente igual que centralizado. " +
       `C gana a E en algo más de la mitad de las series (${miles(ce.n_gana_a)}), con un efecto ` +
-      "pequeño, y E gana si pondero por volumen. Una cautela: la búsqueda de arquitectura se hizo " +
-      `sobre C, así que le favorece. La lección es que comparar esquemas con una arquitectura fija ` +
+      "pequeño, y E gana si pondero por volumen. Dos cautelas: la búsqueda de arquitectura se hizo " +
+      "sobre C, así que le favorece; y este orden es el del periodo de prueba: en validación, el " +
+      "local y E empatan en cabeza, por delante de C ajustada. " +
+      `La lección es que comparar esquemas con una arquitectura fija ` +
       `puede invertir la conclusión. (≈ 1 min 30 s)`);
   }
 
@@ -344,7 +346,7 @@ module.exports = function (ctx) {
     const rq = [
       ["RQ1", C.accent1, "Sí, si se personaliza: supera al local y, con la red adecuada a cada condición, iguala al centralizado. La ventaja sobre el local es pequeña serie a serie y clara en volumen."],
       ["RQ2", C.accent1, "No. Supera a los métodos ingenuos y al ETS, pero la media móvil y LightGBM son mejores, y LightGBM ni siquiera necesita colaborar."],
-      ["RQ3", C.accent3, `Frente a una red local, ${pct(N.mejora_relativa_agregada)} menos de error, del orden de ${coma(N.ahorro_anual_central_eur / 1e6, 1)} M€ al año (0,9–2,3 según la semilla). Frente a la mejor opción sin colaborar, ningún ahorro.`],
+      ["RQ3", C.accent3, `Frente a una red local, ${pct(N.mejora_relativa_agregada)} menos de error, del orden de ${coma(N.ahorro_anual_central_eur / 1e6, 1)} M€ al año (0,95–2,34 según la semilla). Frente a la mejor opción sin colaborar, ningún ahorro.`],
       ["RQ4", C.accent3, "Porque la tarea es entrenar un modelo, no consultar datos existentes."],
       ["RQ5", C.accent4, "Abierta: privacidad diferencial y agregación segura son el siguiente paso."],
     ];
@@ -408,7 +410,7 @@ module.exports = function (ctx) {
       h: 0.6, fontSize: 20, color: "C9D3DD" });
     texto(s, [
       { text: "Alessandro Flammia", options: { bold: true, breakLine: true } },
-      { text: "Trabajo Fin de Máster  ·  MADI, Tecnun  ·  Tutora: Idoia Ochoa" },
+      { text: "Proyecto Fin de Máster  ·  MADI, Tecnun  ·  Tutora: Idoia Ochoa" },
     ], { x: MX, y: 5.6, w: 10, h: 0.8, fontSize: 15, color: C.background1 });
     notas(s, "Muchas gracias. Quedo a disposición del tribunal.");
   }
@@ -534,7 +536,7 @@ module.exports = function (ctx) {
       { text: "Solución: reindexar cada serie sobre un calendario semanal completo antes de calcular retardos, y una prueba automática que impide que vuelva a ocurrir." },
     ], { x: MX, y: 1.6, w: 7.4, h: 4.8, fontSize: 16 });
     cifra(s, 8.7, 2.0, 4, "1.749", "series afectadas de 1.782", C.accent2);
-    cifra(s, 8.7, 3.8, 4, "72", "pruebas automáticas en integración continua");
+    cifra(s, 8.7, 3.8, 4, "74", "pruebas automáticas en integración continua");
     notas(s, "Respaldo: ejemplo de por qué validé los supuestos sobre los datos.");
   }
 
@@ -544,7 +546,7 @@ module.exports = function (ctx) {
     const items = [
       ["DVC", "El conjunto de datos se regenera desde los ficheros crudos con un comando; se verificó que reproduce las cifras exactas."],
       ["Hydra", "Configuración de los experimentos fuera del código."],
-      ["Integración continua", "Análisis estático y 72 pruebas en cada cambio."],
+      ["Integración continua", "Análisis estático y 74 pruebas en cada cambio de la rama principal."],
       ["Cuaderno de laboratorio", "Cada experimento con método, comandos y cifras; las correcciones se añaden como entradas nuevas."],
       ["Docker y Streamlit", "Entorno reproducible y un cuadro de mando que lee los mismos ficheros de resultados."],
     ];

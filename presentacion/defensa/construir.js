@@ -74,7 +74,7 @@ const contraste = (a, b) => D.contrastes.find((c) => c.metodo_a === a && c.metod
 // ---------------------------------------------------------------------------------------------
 // Layouts
 // ---------------------------------------------------------------------------------------------
-const PIE = "Aprendizaje federado para la previsión de demanda  ·  TFM MADI, Tecnun";
+const PIE = "Aprendizaje federado para la previsión de demanda  ·  MADI, Tecnun";
 
 pres.defineSlideMaster({
   title: "CONTENIDO",
@@ -210,7 +210,7 @@ function columnas(s, { x, y, w, h, cols, max, fs = 14 }) {
 // ---------------------------------------------------------------------------------------------
 {
   const s = pres.addSlide({ masterName: "OSCURA" });
-  texto(s, "Trabajo Fin de Máster  ·  Máster en Análisis de Datos en Ingeniería  ·  Tecnun, Universidad de Navarra",
+  texto(s, "Proyecto Fin de Máster  ·  Máster en Análisis de Datos en Ingeniería  ·  Tecnun, Universidad de Navarra",
     { x: MX, y: 0.7, w: ANCHO, h: 0.4, fontSize: 14, color: "C9D3DD" });
   s.addText("Aprendizaje federado para la previsión de demanda en retail", { isTextBox: true,
     x: MX, y: 1.9, w: 10.5, h: 1.9, fontSize: 40, bold: true, color: C.background1, margin: 0,
@@ -226,7 +226,7 @@ function columnas(s, { x, y, w, h, cols, max, fs = 14 }) {
   ], { x: MX, y: 5.8, w: 6, h: 0.8, fontSize: 16, color: C.background1 });
   texto(s, "Defensa, 15 de enero de 2027", { x: W - MX - 5, y: 6.1, w: 5, h: 0.4, fontSize: 14,
     color: "C9D3DD", align: "right" });
-  notas(s, "Buenos días. Voy a presentar mi Trabajo Fin de Máster, dirigido por Idoia Ochoa. " +
+  notas(s, "Buenos días. Voy a presentar mi Proyecto Fin de Máster, dirigido por Idoia Ochoa. " +
     "La pregunta de fondo es sencilla: si varios supermercados no pueden compartir sus datos de " +
     "ventas, ¿les sirve el aprendizaje federado para prever mejor la demanda? Lo he evaluado con " +
     "datos reales, comparándolo con lo que cada uno podría hacer por su cuenta y con los métodos " +
