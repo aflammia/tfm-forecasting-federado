@@ -224,9 +224,9 @@ function columnas(s, { x, y, w, h, cols, max, fs = 14 }) {
     { text: "Alessandro Flammia", options: { bold: true, breakLine: true } },
     { text: "Tutora: Idoia Ochoa" },
   ], { x: MX, y: 5.8, w: 6, h: 0.8, fontSize: 16, color: C.background1 });
-  texto(s, "Defensa, 15 de enero de 2027", { x: W - MX - 5, y: 6.1, w: 5, h: 0.4, fontSize: 14,
+  texto(s, "Defensa, enero de 2027", { x: W - MX - 5, y: 6.1, w: 5, h: 0.4, fontSize: 14,
     color: "C9D3DD", align: "right" });
-  notas(s, "Buenos días. Voy a presentar mi Proyecto Fin de Máster, dirigido por Idoia Ochoa. " +
+  notas(s, "Buenas tardes. Voy a presentar mi Proyecto Fin de Máster, dirigido por Idoia Ochoa. " +
     "La pregunta de fondo es sencilla: si varios supermercados no pueden compartir sus datos de " +
     "ventas, ¿les sirve el aprendizaje federado para prever mejor la demanda? Lo he evaluado con " +
     "datos reales, comparándolo con lo que cada uno podría hacer por su cuenta y con los métodos " +
