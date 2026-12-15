@@ -2772,6 +2772,74 @@ limpio en los ficheros tocados.
 
 ---
 
+## Sesión 37 — Cierre formal: memoria, presentación, CI e higiene del repositorio
+
+**Fecha:** 2026-12-15
+**Scripts:** `src/25_controles_revision.py`, `tests/test_wandb_resumen_fase2.py` (modificados);
+`memoria/` y `presentacion/defensa/` (texto)
+**Objetivo:** dejar la memoria, la presentación y el repositorio listos para la defensa, sin cambiar
+ningún resultado experimental.
+
+### Método
+
+1. **Integración continua.** Las 7 ejecuciones de CI en `main` fallaban en `pytest`: los dos tests de
+   `test_wandb_resumen_fase2.py` leen `reports/resultados_*.csv`, que no se versionaban. Se añade un
+   `pytestmark.skipif` que los omite cuando faltan esos ficheros, igual que los tests que dependen de
+   los datos. `.gitignore` permite ahora versionar `reports/*.csv` y `reports/*.json`.
+2. **Condición de carrera.** `_guardar()` en `25_controles_revision.py` hacía lectura-modificación-
+   escritura de `reports/controles_revision.csv`; con varias semillas en procesos paralelos
+   (`SEMILLAS`), podía perderse una fila del resumen (los CSV por serie no estaban afectados). Se
+   protege con un cerrojo entre procesos basado en un fichero creado con `O_CREAT|O_EXCL` (portable
+   a Windows). Prueba de estrés: 8 procesos, 40 escrituras → 40 filas.
+3. **Memoria** (69 → 73 pp.). Cambios:
+   - fecha «enero de 2027»; sin agradecimientos;
+   - declaración de uso de herramientas de IA tras el Abstract, más una frase en §4.6;
+   - lista de siglas;
+   - «16,50 %» → «16,5 %»;
+   - escala entre silos con cifras exactas (Grande/Mediano 2,1×, Grande/Pequeño 3,3×; antes «de dos
+     a tres veces»);
+   - arquitectura ajustada en la Tabla 4.1, y el objetivo 2 y §4.3 precisan que todas las
+     condiciones se evaluaron con ambas arquitecturas;
+   - el capítulo 5 ya no afirma que el conjunto de prueba «no interviene en ningún momento»: declara
+     las dos excepciones (elección inicial de FedProx en D ajustado, ya corregida, y el paso de
+     LightGBM por tienda a global en la Sesión 22, que favorece al competidor);
+   - tercera cautela en §5.5.1 y en limitaciones, y matiz en RQ1: en validación el orden es
+     A 0,1569 ≈ E 0,1571 < C_aj 0,1596 < B_aj 0,1617 < D_aj 0,1622, así que la ordenación de la
+     hipótesis solo aparece en prueba;
+   - §5.6 explica la «mejor ronda 7» del despliegue: corresponde a la configuración ajustada con
+     FedAvg y 2 épocas locales (no a la D principal, cuya mejor ronda es la 3); la curva es plana
+     desde la ronda 3 y el argmin es inestable (simulación 4, réplica local 5, Azure 7; mínimos
+     0,0547 / 0,0530 / 0,0518);
+   - frase rota de §5.4 reescrita; redacción neutra en lugar de «primera versión» o «revisión»;
+   - `cleveref` en español (antes «appendix A», «capítulos 4 and 5»);
+   - bibliografía: Kairouz et al. (2021) con sus 59 autores (biblatex-apa aplica la regla APA de
+     19 + … + último; lista verificada en arXiv:1912.04977), arXiv sin el número suelto, URLs
+     partibles (`xurl`);
+   - anexo A: DVC configurado para el equipo del autor; CI en la rama principal.
+4. **Presentación.** Denominación «Proyecto Fin de Máster»; RQ3 «0,95–2,34 M€»; 74 pruebas
+   (antes 72); cautela de validación en la diapositiva 9 y en sus notas. Se regenera el `.pptx` con
+   `node construir.js` y el PDF con LibreOffice (Calibri → Carlito, métricamente compatible; se
+   comparó visualmente con el PDF anterior exportado desde PowerPoint).
+5. **README** reescrito con los resultados vigentes.
+
+### Resultados
+`ruff check .` limpio; `pytest tests/` sin datos: 54 pasan, 4 se omiten, 0 fallan. La memoria
+compila sin referencias rotas (un único `Overfull \hbox` de 4 pt en una URL de la bibliografía).
+
+### Decisión tomada
+Ningún cambio en cifras experimentales: todas las cifras de la memoria se mantienen respecto a la
+Sesión 36. La declaración de IA se sitúa en página propia y en §4.6.
+
+### Reproducibilidad
+```bash
+pytest tests/ -q
+cd memoria && latexmk -pdf main.tex
+cd presentacion/defensa && npm ci && node construir.js \
+  && soffice --headless --convert-to pdf defensa.pptx
+```
+
+---
+
 ## Plantilla para futuras entradas
 
 ```markdown

@@ -2,12 +2,15 @@
 
 > Documento vivo. **Actualízalo al completar cada tarea** (marca hecho, anota lo aprendido).
 >
-> **Actualización 2026-12-12 (Sesión 36) — prevalece sobre el resumen de debajo.** Ejecutada la
-> revisión pre-defensa: E frente a la media móvil estaba invertido (gana la media móvil); con la red
-> ajustada, C pasa a ser la mejor condición (0,1373) y la escalera A < B < C resulta ser un efecto de
-> capacidad; C+P apenas mejora a C; LightGBM por silo (0,1317) ≈ global; A frente a E no es robusto
-> serie a serie entre 5 semillas. Memoria, guía y presentación (`presentacion/defensa/`)
-> actualizadas. Detalle en RESEARCH_LOG Sesión 36. Nada confirmado en git todavía.
+> **Actualización 2026-12-15 (Sesión 37) — prevalece sobre todo lo de debajo.** Resultado vigente
+> (Sesión 36): la tesis se sostiene solo dentro de las redes neuronales y con la mejor arquitectura
+> de cada condición elegida en validación (A 0,1476 > B_aj 0,1461 > D_aj 0,1429 > E 0,1379 ≈ C_aj
+> 0,1373, en prueba; en validación A y E empatan en cabeza). La media móvil es ligeramente mejor que
+> E y LightGBM por silo (0,1317) es claramente mejor. Sesión 37: historial de git reescrito (todos
+> los commits del autor), memoria corregida (73 pp.: declaración de uso de IA, siglas, enero de
+> 2027, sin agradecimientos, matices validación/prueba), presentación regenerada, CI arreglada,
+> README nuevo. Detalle en RESEARCH_LOG Sesión 37. Trabajo en la rama `revision-pre-defensa`.
+>
 > Última actualización: 2026-09-05 — **FASE 1, FASE 2, FASE 3 (core) y FASE 4 (MLOps) completas**,
 > incluido el **simulacro federado REAL en Azure EJECUTADO** (3 VMs, dashboard en Azure ML, modelo
 > registrado), más el tuning de D/E. T1.1-T1.5 (+ corrección Sesión 19); T2.1-T2.5; T3.1-T3.3 (Flower, Condición
@@ -49,7 +52,7 @@
 - [x] Docs de traspaso: `CLAUDE.md`, `docs/PLAN.md`, este `STATE.md`, `docs/RESEARCH_LOG.md` (cuaderno de laboratorio, 7 sesiones documentadas).
 - [x] Reenfoque técnico+negocio acordado con el tutor (RQ1-RQ5, baselines convencionales T2.2b, capítulos FL-vs-clean-rooms y valor de negocio en Fase 4b). Ver RESEARCH_LOG Sesión 7.
 - [x] `src/03_silo_assignment_gate.py` — GATE de T1.1: counts exactos por tipo de tienda y dos propuestas de agrupamiento comparadas (no escribe fichero, solo propone).
-- [x] Repo local sincronizado con la rama de la sesión móvil (`claude/thesis-project-review-isn1t8` fusionada a `main`, sin conflictos).
+- [x] Repo local sincronizado con la rama de la sesión móvil (rama de la sesión móvil fusionada a `main`, sin conflictos).
 - [x] Criterio de silo **validado con segunda métrica** (transacciones/tráfico, correlación 0,91 con venta) — Propuesta 2 confirmada de forma robusta. Ver RESEARCH_LOG Sesión 8.
 - [x] Baselines T2.2b **confirmados con fuentes 2026**: LightGBM + ETS/Holt-Winters (no ARIMA/Prophet — quedan por detrás en la evidencia). Pregunta de la Sesión 7 resuelta.
 - [x] `docs/DATA.md` — diccionario de datos completo y verificado (schema, granularidad, plan de uso por fase, limitaciones). Nuevos gotchas encontrados: 8 tiendas de apertura tardía (una con solo ~4 meses de historia), huecos en transactions.csv, festivos transferidos/duplicados en holidays_events.csv.
@@ -75,13 +78,15 @@
 
 ## ▶️ PRÓXIMA TAREA — preparar la defensa (15 de enero de 2027)
 
-Las tareas de `docs/REVISION_PRE_DEFENSA.md` §7 están hechas salvo las que dependen del autor:
-1. Enseñar a la tutora la memoria corregida (cambian conclusiones de la versión aprobada) y
-   confirmar que se admite.
-2. Redactar los agradecimientos; logo de Tecnun; fecha y denominación en la portada; declaración
-   de uso de IA según la normativa de Tecnun.
-3. Revisar y ensayar `presentacion/defensa/defensa.pptx` (18 + 8 diapositivas, ~18 min).
-4. Confirmar en git (rama → `main`) cuando el autor lo apruebe.
+Pendiente del autor:
+1. Hacer privado el repositorio y revisar colaboradores (GitHub → Settings); borrar la rama
+   remota `claude/thesis-project-review-isn1t8`.
+2. Subir los ficheros de `reports/*.csv` y `reports/*.json` (ahora versionables) y el
+   `pip freeze` del entorno de los experimentos para fijar `requirements.txt`.
+3. Logo de Tecnun en `memoria/figuras/logo_tecnun.png` (la portada lo incluye automáticamente).
+4. Enseñar a la tutora la memoria corregida y confirmar que se admite.
+5. Ensayar `presentacion/defensa/defensa.pptx` (18 + 8 diapositivas, ~18 min).
+6. Fusionar `revision-pre-defensa` → `main` cuando la tutora lo apruebe.
 
 ## (Anterior) Revisión de la tutora — cerrada
 
