@@ -13,6 +13,10 @@ data/processed/
 *.csv
 *.parquet
 *.zip
+# Resultados tabulares del proyecto: SÍ se versionan (todas las cifras de la memoria salen de aquí)
+!reports/*.csv
+!reports/*.json
+reports/*.lock
 
 # --- Entorno Python ---
 .venv/
@@ -21,6 +25,9 @@ __pycache__/
 *.py[cod]
 *.egg-info/
 .ipynb_checkpoints/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
 
 # --- Salidas de experimentos ---
 wandb/

@@ -31,6 +31,8 @@ import json
 import os
 import sys
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import lightgbm as lgb
@@ -71,19 +73,43 @@ if os.environ.get("TORCH_HILOS"):
 RESUMEN = REPORTS / "controles_revision.csv"
 
 
+@contextmanager
+def _bloqueo(ruta: Path, espera_max: float = 120.0) -> Iterator[None]:
+    """Cerrojo entre procesos basado en un fichero creado en exclusiva (funciona en Windows y
+    Linux). Evita que dos procesos lanzados en paralelo con SEMILLAS distintas lean y reescriban
+    el resumen a la vez y se pierda la fila de uno de ellos."""
+    cerrojo = ruta.with_suffix(ruta.suffix + ".lock")
+    inicio = time.time()
+    while True:
+        try:
+            fd = os.open(cerrojo, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except FileExistsError:
+            if time.time() - inicio > espera_max:
+                raise TimeoutError(f"No se pudo obtener el cerrojo {cerrojo}") from None
+            time.sleep(0.2)
+    try:
+        yield
+    finally:
+        os.close(fd)
+        cerrojo.unlink(missing_ok=True)
+
+
 def _guardar(slug: str, por_serie_test: pd.DataFrame, val_mediana: float, segundos: float,
              nota: str) -> None:
-    """Guarda las métricas por serie de test y añade (o reemplaza) una fila al resumen."""
+    """Guarda las métricas por serie de test y añade (o reemplaza) una fila al resumen.
+    La lectura-modificación-escritura del resumen va protegida por un cerrojo entre procesos."""
     por_serie_test.to_csv(REPORTS / f"por_serie_{slug}_test.csv", index=False)
     r = resumen(por_serie_test)
     fila = {"metodo": slug, "n_series_test": len(por_serie_test),
             "wmape_mediana_val": val_mediana, "wmape_mediana_test": r["wmape_mediana"],
             "mase_mediana_test": r["mase_mediana"], "rmsse_mediana_test": r["rmsse_mediana"],
             "segundos": round(segundos, 1), "nota": nota}
-    previo = pd.read_csv(RESUMEN) if RESUMEN.exists() else pd.DataFrame()
-    if len(previo):
-        previo = previo[previo.metodo != slug]
-    pd.concat([previo, pd.DataFrame([fila])], ignore_index=True).to_csv(RESUMEN, index=False)
+    with _bloqueo(RESUMEN):
+        previo = pd.read_csv(RESUMEN) if RESUMEN.exists() else pd.DataFrame()
+        if len(previo):
+            previo = previo[previo.metodo != slug]
+        pd.concat([previo, pd.DataFrame([fila])], ignore_index=True).to_csv(RESUMEN, index=False)
     print(f"  -> {slug}: WMAPE mediana val={val_mediana:.4f} test={r['wmape_mediana']:.4f} "
           f"(n={len(por_serie_test)}, {segundos:.0f} s)")
 
