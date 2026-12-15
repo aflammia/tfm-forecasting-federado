@@ -81,9 +81,9 @@
 Pendiente del autor:
 1. Hacer privado el repositorio y revisar colaboradores (GitHub → Settings); borrar la rama
    remota `claude/thesis-project-review-isn1t8`.
-2. Subir los ficheros de `reports/*.csv` y `reports/*.json` (ahora versionables) y el
+2. ~~Subir los ficheros de `reports/*.csv` y `reports/*.json`~~ (hecho, Sesión 37). Falta el
    `pip freeze` del entorno de los experimentos para fijar `requirements.txt`.
-3. Logo de Tecnun en `memoria/figuras/logo_tecnun.png` (la portada lo incluye automáticamente).
+3. ~~Logo de Tecnun en `memoria/figuras/logo_tecnun.png`~~ (hecho, Sesión 37).
 4. Enseñar a la tutora la memoria corregida y confirmar que se admite.
 5. Ensayar `presentacion/defensa/defensa.pptx` (18 + 8 diapositivas, ~18 min).
 6. Fusionar `revision-pre-defensa` → `main` cuando la tutora lo apruebe.

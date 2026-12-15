@@ -2824,6 +2824,11 @@ ningún resultado experimental.
 6. **Presentación resumen antigua eliminada.** `presentacion/presentacion.tex`, su PDF y su
    `compilar.sh` (15 diapositivas de la Sesión 34) se retiran: contenían cifras y una denominación
    ya superadas y la presentación vigente es `presentacion/defensa/`.
+7. **Resultados versionados.** Se añaden a `reports/` los 42 CSV/JSON de resultados generados en
+   el equipo del autor (sin regenerarlos). Sus cifras coinciden con las de la memoria (p. ej.
+   `valor_negocio_resumen.json`: mejora agregada 0,16500; medianas A 0,1476 y E 0,1379). Con
+   ellos, `pytest tests/` da 56 pasan y 2 se omiten (los que necesitan `data/processed/`).
+   Se añade el logotipo de Tecnun a la portada.
 
 ### Resultados
 `ruff check .` limpio; `pytest tests/` sin datos: 54 pasan, 4 se omiten, 0 fallan. La memoria
