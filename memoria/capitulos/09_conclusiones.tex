@@ -47,14 +47,15 @@ Ese valor debe leerse en sus términos. Se concentra en las series de mayor volu
 las series empeoran. Y, sobre todo, la red local no es lo mejor que un operador puede hacer solo:
 frente a una media móvil o a un LightGBM propio, el esquema federado estudiado no genera ahorro.
 
-\subsection*{RQ4 — ¿Por qué federado y no un \emph{data clean room}?}
+\subsection*{RQ4 — ¿En qué se diferencia de un \emph{data clean room}?}
 
-Porque resuelven tareas distintas. Un \emph{clean room} está diseñado para consultar datos que ya
-existen dentro de un entorno operado por un tercero, lo que exige que los participantes depositen
-en él sus datos crudos. El problema aquí es entrenar un modelo predictivo, y el aprendizaje
-federado lo consigue haciendo circular parámetros en lugar de datos. La conclusión se limita
-deliberadamente a esta tarea: fuera de ella, y ponderando la madurez de las herramientas, la
-comparación se decantaría con frecuencia del lado contrario.
+No en la tarea: en un \emph{clean room} también puede entrenarse un modelo. La diferencia es que el
+\emph{clean room} exige reunir los datos de todos en un entorno común custodiado por un tercero,
+mientras que en el esquema federado los datos no salen de cada participante. En términos del
+experimento, un \emph{clean room} equivale a la condición centralizada, y la precisión del federado
+personalizado es prácticamente la misma (mediana del WMAPE de 0,1379 frente a 0,1373). La elección
+depende, por tanto, de si los operadores aceptan reunir sus datos, no de la precisión. Si lo
+aceptan, el \emph{clean room} es más maduro y permite usar cualquier modelo.
 
 \subsection*{RQ5 — ¿Cuál es el coste en precisión de la privacidad diferencial?}
 

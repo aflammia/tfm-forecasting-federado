@@ -9,7 +9,7 @@
 > E y LightGBM por silo (0,1317) es claramente mejor. Sesión 37: historial de git reescrito (todos
 > los commits del autor), memoria corregida (73 pp.: declaración de uso de IA, siglas, enero de
 > 2027, sin agradecimientos, matices validación/prueba), presentación regenerada, CI arreglada,
-> README nuevo. Detalle en RESEARCH_LOG Sesión 37. Trabajo en la rama `revision-pre-defensa`.
+> README nuevo. Detalle en RESEARCH_LOG Sesión 37. Sesión 38: RQ4 reformulada (el clean room equivale al centralizado; decide la disposición a reunir datos, no la precisión). Trabajo en la rama `revision-pre-defensa`.
 >
 > Última actualización: 2026-09-05 — **FASE 1, FASE 2, FASE 3 (core) y FASE 4 (MLOps) completas**,
 > incluido el **simulacro federado REAL en Azure EJECUTADO** (3 VMs, dashboard en Azure ML, modelo

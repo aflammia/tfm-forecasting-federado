@@ -32,9 +32,12 @@ En el plano económico, frente a que cada tienda entrene su propia red, la colab
 reduce un 16,5\,\% el error de previsión ponderado por volumen, lo que se traduce en un ahorro anual
 estimado de entre 0,5 y 3,9 millones de euros para la red analizada. El beneficio se concentra en
 las series de mayor volumen, y desaparece si la comparación se hace con la mejor alternativa que no
-requiere colaborar. Se argumenta finalmente que, para la tarea concreta de entrenar un modelo
-predictivo entre partes que no ceden datos, el aprendizaje federado es un primitivo más adecuado que
-un \emph{data clean room}, sin presentarlos como alternativas excluyentes.
+requiere colaborar. Por último, se compara el aprendizaje federado con los \emph{data clean
+rooms}: ambos permiten entrenar un modelo conjunto, pero el \emph{clean room} exige reunir los datos
+en un entorno común custodiado por un tercero, mientras que en el esquema federado no salen de cada
+participante. Como el \emph{clean room} equivale a la condición centralizada, cuya precisión es
+prácticamente la misma que la del federado personalizado, la elección depende de si los operadores
+aceptan reunir sus datos, no de la precisión.
 
 \vspace{1em}
 \noindent\textbf{Palabras clave:} aprendizaje federado, previsión de demanda, distribución
@@ -73,9 +76,12 @@ Economically, compared with each store training its own network, federated colla
 volume-weighted forecast error by 16.5\,\%, which translates into an estimated annual saving of
 between 0.5 and 3.9 million euros for the network studied. The benefit is concentrated in
 high-volume series, and it disappears when the comparison is made against the best alternative that
-requires no collaboration. Finally, it is argued that for the specific task of training a predictive
-model across parties that do not share data, federated learning is a more suitable primitive than a
-data clean room, without presenting the two as mutually exclusive.
+requires no collaboration. Finally, federated learning is compared with data clean rooms: both can
+train a joint model, but a clean room requires pooling the data in a common environment held by a
+custodian, whereas in the federated scheme the data never leave each participant. Since a clean
+room is equivalent to the centralised condition, whose accuracy is practically the same as that of
+the personalised federated model, the choice depends on whether operators accept pooling their
+data, not on accuracy.
 
 \vspace{1em}
 \noindent\textbf{Keywords:} federated learning, demand forecasting, retail, non-IID data, model

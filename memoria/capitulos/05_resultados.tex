@@ -296,6 +296,7 @@ Holm.
 \end{table}
 
 \subsection{La arquitectura ajustada invierte la escalera de centralización}
+\label{sec:escalera}
 
 Con la red de 128 y 64 neuronas, el modelo centralizado global pasa de ser el peor de las cinco
 condiciones (0,1736) a ser el mejor (0,1373), y el centralizado por silo mejora de 0,1676 a
@@ -360,6 +361,7 @@ centralizado, y la ventaja de E sobre C no se explica solo por la personalizaci�
 se repitió con la arquitectura ajustada, con la que C ya parte de un error menor.
 
 \subsection{LightGBM sin colaboración}
+\label{sec:lgbm_silo}
 
 Entrenado por separado en cada silo, LightGBM obtiene 0,1317, prácticamente lo mismo que el
 LightGBM global (0,1320). El contraste pareado da una ligera ventaja al global (gana en 921 de 1.686

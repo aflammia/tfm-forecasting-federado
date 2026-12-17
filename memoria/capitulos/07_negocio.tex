@@ -2,8 +2,8 @@
 \label{cap:negocio}
 
 Este capítulo responde a las dos preguntas de negocio del trabajo: cuánto vale la mejora obtenida
-(RQ3) y por qué el aprendizaje federado sería preferible a un \emph{data clean room} para este
-problema (RQ4).
+(RQ3) y en qué se diferencia el aprendizaje federado de un \emph{data clean room} para este
+problema, y de qué depende la elección entre ambos (RQ4).
 
 \section{Valor económico de la colaboración (RQ3)}
 
@@ -198,15 +198,21 @@ La \cref{tab:dcr} contrasta ambos enfoques en las dimensiones relevantes para es
     \toprule
     Dimensión & \emph{Data clean room} & Aprendizaje federado \\
     \midrule
-    Tarea que resuelve &
-      Consultas y cómputos autorizados sobre datos ya existentes &
-      Entrenamiento de un modelo predictivo nuevo \\
+    Entrenamiento de un modelo conjunto &
+      Posible, sobre los datos reunidos en el entorno común &
+      Posible, sin reunir los datos \\
+    Equivalente en este estudio &
+      Condición C (centralizado global) &
+      Condiciones D y E (federado, con y sin personalización) \\
     Movimiento de datos &
-      Los datos se copian a un entorno común controlado &
+      Los datos se reúnen, copiados o accesibles, en un entorno común controlado &
       Los datos no salen de cada participante \\
     Tercero de confianza &
       Necesario: alguien opera el entorno &
       No necesario para custodiar datos; el coordinador solo maneja parámetros \\
+    Modelos admitidos &
+      Cualquiera, incluidos los conjuntos de árboles como LightGBM &
+      Solo los que pueden agregarse, como una red neuronal \\
     Casos de uso maduros &
       Audiencias publicitarias, enriquecimiento y medición de campañas &
       Modelos predictivos entre silos \\
@@ -222,18 +228,35 @@ La \cref{tab:dcr} contrasta ambos enfoques en las dimensiones relevantes para es
 
 \subsection{Argumento}
 
-La diferencia decisiva no es de nivel de protección sino de \textbf{naturaleza de la tarea}. Un
-\emph{data clean room} está diseñado para responder preguntas sobre datos que ya existen: cuántos
-clientes comparten dos empresas, qué solapamiento tienen dos audiencias, qué efecto tuvo una
-campaña. La guía de referencia del sector \parencite{iabtechlab2024} recoge precisamente esos tres
-ámbitos —activación de audiencias, enriquecimiento y medición— como sus casos de uso.
+Un \emph{data clean room} no se limita a consultar datos ya existentes: entre los cómputos
+autorizados puede figurar el entrenamiento de un modelo predictivo, y la oferta comercial incorpora
+cada vez más capacidad de cómputo. Aunque sus casos de uso más extendidos siguen siendo
+publicitarios \parencite{iabtechlab2024}, la diferencia con el aprendizaje federado no está en la
+tarea que cada uno puede resolver.
 
-El problema de este trabajo es de otra clase: no se trata de consultar datos existentes sino de
-\textbf{construir un modelo predictivo} cuyo entrenamiento requiere múltiples pasadas iterativas
-sobre los datos de todos los participantes. Podría en principio ejecutarse dentro de un
-\emph{clean room}, pero eso exigiría que todos los participantes depositasen sus datos crudos en el
-entorno de un tercero, que es exactamente la cesión que se quería evitar. El aprendizaje federado
-invierte el planteamiento: lo que circula son los parámetros, y el dato permanece en origen.
+La diferencia está en \textbf{dónde se reúnen los datos}. Para entrenar un modelo en un \emph{clean
+room}, todos los participantes tienen que depositar sus datos —o dar acceso a ellos— en un entorno
+común custodiado por un tercero, y el modelo se entrena sobre el conjunto reunido. En el aprendizaje
+federado los datos no salen de cada participante: lo que circula son los parámetros.
+
+Esta distinción tiene una traducción directa en el diseño experimental del trabajo. Un modelo
+entrenado en un \emph{clean room} con los datos de todos los operadores equivale a la condición C,
+el modelo centralizado global, mientras que el esquema federado corresponde a las condiciones D
+y E. Los resultados permiten, por tanto, comparar la precisión de ambas alternativas. Con la
+arquitectura que la validación elige para cada condición, el modelo centralizado obtiene una mediana
+del WMAPE de 0,1373 y el federado personalizado de 0,1379 (\cref{sec:escalera}). La diferencia es
+pequeña: el centralizado gana en 923 de 1.655 series, con un efecto pequeño ($r=0{,}15$), y
+ponderando por volumen el federado personalizado obtiene un error menor (0,0888 frente a 0,0953).
+
+En consecuencia, la elección entre ambos enfoques no se decide por la precisión, sino por la
+\textbf{confianza}: depende de si los operadores aceptan reunir sus datos en un entorno común. Si
+lo aceptan, el \emph{clean room} es la opción más sencilla: es más maduro, cuenta con oferta
+comercial consolidada y permite entrenar cualquier modelo, incluido LightGBM, el método más preciso
+de este estudio, que no puede federarse; conviene advertir, eso sí, que en estos datos el LightGBM
+entrenado con todas las tiendas apenas mejora al entrenado por silo (\cref{sec:lgbm_silo}). Si no lo
+aceptan, como cabe esperar entre competidores directos que no quieren ceder sus ventas por tienda
+y producto, el aprendizaje federado ofrece una precisión prácticamente igual a la del modelo
+centralizado sin que los datos salgan de cada empresa.
 
 A ello se añade una consideración práctica en el escenario de competidores directos. Un
 \emph{clean room} exige acordar quién lo opera, con qué garantías y bajo qué contrato; el consenso
@@ -243,18 +266,14 @@ participantes.
 
 \subsection{Matización necesaria}
 
-Sería incorrecto presentar ambos enfoques como rivales excluyentes, y este trabajo no lo hace. Son
-primitivos distintos para problemas distintos, y de hecho convergen: los \emph{clean rooms}
-incorporan cada vez más capacidades de cómputo, y las implantaciones federadas se apoyan en
-tecnologías —agregación segura, entornos de ejecución confiables— que también sustentan a los
-\emph{clean rooms}.
+Sería incorrecto presentar ambos enfoques como rivales excluyentes, y este trabajo no lo hace. Las
+implantaciones federadas se apoyan en tecnologías —agregación segura, entornos de ejecución
+confiables— que también sustentan a los \emph{clean rooms}, y ambos pueden combinarse.
 
-La conclusión defendible es más acotada: para la tarea concreta de \emph{entrenar un modelo de
-previsión de demanda entre operadores que no se ceden datos}, el aprendizaje federado es el
-primitivo adecuado, mientras que un \emph{clean room} resolvería bien el análisis conjunto de datos
-que ya existen pero no evitaría la cesión que aquí se pretende eludir. Fuera de esa tarea, la
-comparación se decantaría con frecuencia del lado contrario, sobre todo si se pondera la madurez de
-las herramientas disponibles.
+La conclusión defendible es, por tanto, acotada: entre operadores que no aceptan reunir sus datos,
+el aprendizaje federado permite entrenar un modelo de previsión conjunto con una precisión
+prácticamente igual a la del modelo centralizado; entre operadores que sí lo aceptan, el
+\emph{clean room} es la alternativa más madura y flexible.
 
 Por último, debe recordarse la advertencia regulatoria expuesta en el \cref{cap:estado_arte}: el
 aprendizaje federado reduce la exposición pero no anonimiza por sí solo \parencite{aepdedps2025}. La

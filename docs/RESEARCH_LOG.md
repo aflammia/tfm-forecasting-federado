@@ -2846,6 +2846,52 @@ cd presentacion/defensa && npm ci && node construir.js \
   && soffice --headless --convert-to pdf defensa.pptx
 ```
 
+## Sesión 38 — Reformulación de la comparación con los data clean rooms (RQ4)
+
+**Fecha:** 2026-12-17
+**Ficheros:** `memoria/capitulos/00_resumen.tex`, `02_estado_del_arte.tex`, `03_objetivos.tex`,
+`05_resultados.tex` (solo etiquetas), `07_negocio.tex`, `09_conclusiones.tex`
+**Objetivo:** corregir el argumento de la RQ4, que presentaba el *data clean room* como una
+herramienta de consulta incapaz de entrenar modelos.
+
+### Método
+Revisión de todos los pasajes de la memoria que comparan el aprendizaje federado con los *data
+clean rooms*: resumen y *abstract*, estado del arte (§2), formulación de la RQ4 y del objetivo
+asociado (§3), capítulo de negocio (§7.2, incluida la Tabla 7.2) y conclusiones (§9).
+
+### Decisión tomada
+El autor fija el mensaje que debe transmitir la memoria:
+
+1. **Un *clean room* también puede entrenar modelos.** La diferencia no está en la tarea, sino en
+   que exige reunir los datos de todos en un entorno común custodiado por un tercero; en el
+   esquema federado los datos no salen de cada participante.
+2. **En términos del experimento, un *clean room* equivale a la condición C** (centralizado
+   global) y el federado a D/E. Con la arquitectura elegida en validación, C obtiene 0,1373 y E
+   0,1379 de mediana del WMAPE; C gana en 923 de 1.655 series con efecto pequeño (r = 0,15) y,
+   ponderando por volumen, E es mejor (0,0888 frente a 0,0953) (Sesión 36).
+3. **La elección depende de si los operadores aceptan reunir sus datos, no de la precisión.** Si
+   lo aceptan, el *clean room* es más maduro y admite cualquier modelo (incluido LightGBM, que no
+   se federa); se añade la cautela de que en estos datos LightGBM global apenas mejora al
+   entrenado por silo (0,1320 frente a 0,1317).
+
+Cambios concretos:
+- RQ4 reformulada: «¿En qué se diferencia un esquema federado de un *data clean room* para la
+  previsión colaborativa entre operadores, y de qué depende la elección entre ambos?» (antes:
+  «¿Por qué sería preferible un esquema federado…?», que presuponía la respuesta).
+- Tabla 7.2: la fila «Tarea que resuelve» (consultas frente a entrenamiento) se sustituye por
+  «Entrenamiento de un modelo conjunto» (posible en ambos); se añaden las filas «Equivalente en
+  este estudio» (C frente a D/E) y «Modelos admitidos».
+- §7.2.2 y §7.2.3 reescritos con el argumento anterior; §9 (RQ4), resumen y *abstract* alineados.
+- Etiquetas nuevas `sec:escalera` y `sec:lgbm_silo` en el capítulo 5 para las referencias cruzadas.
+
+### Resultados
+Ninguna cifra experimental cambia. La memoria compila sin referencias rotas (74 páginas).
+
+### Reproducibilidad
+```bash
+cd memoria && latexmk -pdf main.tex
+```
+
 ---
 
 ## Plantilla para futuras entradas
